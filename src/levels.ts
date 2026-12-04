@@ -1,4 +1,4 @@
-// Snipshade levels: 3 worlds × 8 levels. Coordinates are in a 480×800 world.
+// Rope Cut Puzzle levels: 3 worlds × 8 levels. Coordinates are in a 480×800 world.
 // Each new mechanic gets its own introduction level with a short hint.
 import type { LevelDef } from './physics';
 
@@ -57,7 +57,7 @@ export const LEVELS: LevelDef[] = [
     ropes: [{ x: 100, y: 100, len: 170 }], orb: { x: 260, y: 150 }, snags: [{ x: 330, y: 420, r: 95 }], goal: { x: 400, y: 700 },
     thorns: [{ x: 230, y: 580, r: 24 }, { x: 330, y: 250, r: 22 }],
     strips: [{ x1: 40, y1: 720, x2: 260, y2: 720 }], need: ['snag'],
-    sparks: [{ x: -500, y: -500 }, { x: -600, y: -600 }, { x: -700, y: -700 }],
+    sparks: [{ x: 158, y: 318 }, { x: 257, y: 451 }, { x: 328, y: 600 }],
   },
 
   // ---------------- World 2: Tidelight Vault ----------------
@@ -70,7 +70,7 @@ export const LEVELS: LevelDef[] = [
     id: '2-2', name: 'Pop Drop', intro: 'This berry starts in a bubble. Cut it loose, then tap to pop it right above Mox.',
     ropes: [{ x: 120, y: 660, len: 190 }], orb: { x: 300, y: 600 }, bubbles: [{ x: 300, y: 600 }], goal: { x: 110, y: 430 },
     strips: [{ x1: 60, y1: 60, x2: 420, y2: 60 }], need: ['pop'],
-    sparks: [{ x: -500, y: -500 }, { x: -600, y: -600 }, { x: -700, y: -700 }],
+    sparks: [{ x: 262, y: 532 }, { x: 193, y: 484 }, { x: 150, y: 440 }],
   },
   {
     id: '2-3', name: 'Gust Pod', intro: 'Tap a gust pod to blow the berry the way it points.',
@@ -95,7 +95,7 @@ export const LEVELS: LevelDef[] = [
     ropes: [{ x: 360, y: 100, len: 150 }], orb: { x: 360, y: 250 }, puffs: [{ x: 440, y: 400, a: 180 }],
     drums: [{ x: 210, y: 660, a: -100, w: 50 }], goal: { x: 100, y: 530 },
     thorns: [{ x: 360, y: 480, r: 24 }], need: ['puff', 'bounce'],
-    sparks: [{ x: -500, y: -500 }, { x: -600, y: -600 }, { x: -700, y: -700 }],
+    sparks: [{ x: 310, y: 450 }, { x: 250, y: 590 }, { x: 168, y: 569 }],
   },
   {
     id: '2-7', name: 'Current',
@@ -107,10 +107,10 @@ export const LEVELS: LevelDef[] = [
   {
     id: '2-8', name: 'Tidelight Crown',
     ropes: [{ x: 120, y: 140, len: 160 }], orb: { x: 120, y: 300 }, bubbles: [{ x: 120, y: 520 }],
-    puffs: [{ x: 40, y: 300, a: 0 }], drums: [{ x: 330, y: 640, a: -75, w: 50 }], goal: { x: 420, y: 380 },
-    strips: [{ x1: 40, y1: 650, x2: 220, y2: 650 }, { x1: 40, y1: 50, x2: 300, y2: 50 }], thorns: [{ x: 250, y: 200, r: 22 }],
-    need: ['bubble', 'puff', 'pop', 'bounce'],
-    sparks: [{ x: -500, y: -500 }, { x: -600, y: -600 }, { x: -700, y: -700 }],
+    puffs: [{ x: 40, y: 300, a: 0 }], drums: [{ x: 250, y: 700, a: -80, w: 50 }], goal: { x: 410, y: 520 },
+    strips: [{ x1: 40, y1: 650, x2: 220, y2: 650 }, { x1: 40, y1: 50, x2: 300, y2: 50 }],
+    need: ['bubble', 'puff', 'pop'],
+    sparks: [{ x: 120, y: 420 }, { x: 186, y: 258 }, { x: 313, y: 368 }],
   },
 
   // ---------------- World 3: Starforge ----------------
@@ -149,15 +149,15 @@ export const LEVELS: LevelDef[] = [
     snags: [{ x: 120, y: 440, r: 100 }], goal: { x: 370, y: 700 },
     thorns: [{ x: 335, y: 560, r: 24, move: { dx: 0, dy: 100, period: 160 } }], strips: [{ x1: 30, y1: 740, x2: 220, y2: 740 }],
     need: ['snag'],
-    sparks: [{ x: -500, y: -500 }, { x: -600, y: -600 }, { x: -700, y: -700 }],
+    sparks: [{ x: 269, y: 299 }, { x: 40, y: 501 }, { x: 280, y: 592 }],
   },
   {
     id: '3-7', name: 'Starfall',
     ropes: [{ x: 240, y: 90, len: 150 }], orb: { x: 240, y: 240 },
-    pegs: [{ x: 222, y: 450, r: 28 }], goal: { x: 410, y: 140 }, flip: true,
+    pegs: [{ x: 222, y: 450, r: 28 }], goal: { x: 410, y: 555 }, flip: true,
     thorns: [{ x: 330, y: 330, r: 22, move: { dx: 0, dy: 50, period: 140 } }],
     need: ['peg', 'flip'],
-    sparks: [{ x: -500, y: -500 }, { x: -600, y: -600 }, { x: -700, y: -700 }],
+    sparks: [{ x: 240, y: 330 }, { x: 283, y: 437 }, { x: 359, y: 519 }],
   },
   {
     id: '3-8', name: 'Forge Heart',
@@ -166,6 +166,6 @@ export const LEVELS: LevelDef[] = [
     thorns: [{ x: 290, y: 400, r: 24, move: { dx: 0, dy: 120, period: 180 } }],
     strips: [{ x1: 30, y1: 720, x2: 450, y2: 720 }, { x1: 30, y1: 40, x2: 330, y2: 40 }],
     need: ['bubble', 'puff'],
-    sparks: [{ x: -500, y: -500 }, { x: -600, y: -600 }, { x: -700, y: -700 }],
+    sparks: [{ x: 92, y: 332 }, { x: 186, y: 526 }, { x: 312, y: 396 }],
   },
 ];

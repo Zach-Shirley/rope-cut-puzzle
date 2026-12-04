@@ -25,7 +25,7 @@ const { chromium } = require(require.resolve('playwright', { paths: [path.resolv
     for (let i = 0; i <= 10; i++) await p.mouse.move(scr.x - 60 + i * 12, scr.y + i);
     await p.mouse.up();
     await p.waitForTimeout(2500);
-    const end = await p.evaluate(() => ({ endShown: !document.getElementById('end').hidden, title: document.getElementById('end-title').textContent, save: localStorage.getItem('snipshade.v1'), sw: document.documentElement.scrollWidth, iw: innerWidth }));
+    const end = await p.evaluate(() => ({ endShown: !document.getElementById('end').hidden, title: document.getElementById('end-title').textContent, save: localStorage.getItem('rope-cut-puzzle.v1'), sw: document.documentElement.scrollWidth, iw: innerWidth }));
     console.log(vp.width, JSON.stringify(end));
     await p.screenshot({ path: `test-shots/smoke-${vp.width}.png` });
     await p.click('#end-levels'); await p.waitForTimeout(400);

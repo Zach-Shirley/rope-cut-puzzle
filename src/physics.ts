@@ -1,4 +1,4 @@
-// Snipshade physics. Deterministic fixed-step verlet (60 steps per second), shared by the game,
+// Rope Cut Puzzle physics. Deterministic fixed-step verlet (60 steps per second), shared by the game,
 // the solver script and the tests.
 //
 // The glowberry (the orb) is one heavy point. Each intact rope is an inequality constraint: the
@@ -227,21 +227,25 @@ export class World {
     this.checks();
   }
 
+  pegTouch = false;
   collide() {
     const o = this.orb;
+    let touching = false;
     for (const p of this.def.pegs ?? []) {
       const dx = o.x - p.x, dy = o.y - p.y, d = Math.hypot(dx, dy), min = ORB_R + p.r;
       if (d < min && d > 0) {
+        if (!this.pegTouch) this.events.push({ k: 'peg', x: o.x, y: o.y });
+        touching = true;
         const nx = dx / d, ny = dy / d;
         o.x = p.x + nx * min; o.y = p.y + ny * min;
         const vx = o.x - o.px, vy = o.y - o.py, vn = vx * nx + vy * ny;
         if (vn < 0) {
           const rvx = vx - 1.4 * vn * nx, rvy = vy - 1.4 * vn * ny;
           o.px = o.x - rvx * 0.97; o.py = o.y - rvy * 0.97;
-          if (vn < -2) this.events.push({ k: 'peg', x: o.x, y: o.y });
         }
       }
     }
+    this.pegTouch = touching;
     for (const dr of this.def.drums ?? []) {
       const nx = Math.cos(rad(dr.a)), ny = Math.sin(rad(dr.a));
       const tx = -ny, ty = nx;

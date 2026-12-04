@@ -25,6 +25,7 @@ describe('every level is beatable with all three sparks', () => {
       const r = replay(l, sol);
       expect(r.state).toBe('won');
       expect(r.sparks).toBe(3);
+      expect(r.used, `uses ${l.need?.join(', ')}`).toBe(true);
     });
   }
 });

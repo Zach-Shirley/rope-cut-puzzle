@@ -1,7 +1,7 @@
 {
-  "name": "Snipshade",
-  "short_name": "Snipshade",
-  "description": "Snip ropes, swing glowberries and feed Mox, a hungry little shadow.",
+  "name": "Rope Cut Puzzle",
+  "short_name": "Rope Cut",
+  "description": "Cut ropes, swing glowberries and feed Mox, a hungry little shadow.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

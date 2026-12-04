@@ -5,7 +5,7 @@ const { chromium } = require(require.resolve('playwright', { paths: [path.resolv
   const url = process.argv[3];
   const ids = process.argv.slice(4);
   const b = await chromium.launch();
-  const p = await b.newPage({ viewport: { width: 1280, height: 800 } });
+  const p = await b.newPage({ viewport: { width: 1200, height: 760 } });
   const errs = [];
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
   await p.goto(url); await p.waitForTimeout(800);

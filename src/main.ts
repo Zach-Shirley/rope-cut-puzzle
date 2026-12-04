@@ -5,7 +5,7 @@ import { Renderer, worldOf } from './render';
 import * as audio from './audio';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-const SAVE = 'snipshade.v1';
+const SAVE = 'rope-cut-puzzle.v1';
 interface Save { best: Record<string, number> }
 const save: Save = (() => { try { return { best: {}, ...JSON.parse(localStorage.getItem(SAVE) || '{}') }; } catch { return { best: {} }; } })();
 const persist = () => localStorage.setItem(SAVE, JSON.stringify(save));

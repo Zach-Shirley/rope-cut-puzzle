@@ -15,6 +15,8 @@ export interface DrumDef { x: number; y: number; a: number; w: number } // a: bo
 export interface PegDef { x: number; y: number; r: number }
 export interface ThornDef { x: number; y: number; r: number; move?: Move }
 export interface StripDef { x1: number; y1: number; x2: number; y2: number }
+export interface WindDef { x: number; y: number; w: number; h: number; a: number; f: number } // rect (x,y = top-left), blows toward angle a (deg) with strength f
+export interface PortalDef { ax: number; ay: number; bx: number; by: number } // two-way warp pair
 
 export type Action =
   | { t: number; k: 'cut'; i: number }
@@ -37,6 +39,8 @@ export interface LevelDef {
   pegs?: PegDef[];
   thorns?: ThornDef[];
   strips?: StripDef[];
+  winds?: WindDef[];
+  portals?: PortalDef[];
   flip?: boolean;
   need?: EvKind[]; // events the intended solution must use (checked by the solver and tests)
 }
@@ -62,7 +66,8 @@ export interface Rope {
   brk: number;                  // visual link that was cut (-1 = intact)
   seg: number;
 }
-export type EvKind = 'cut' | 'spark' | 'win' | 'lose' | 'puff' | 'pop' | 'bubble' | 'snag' | 'bounce' | 'flip' | 'peg';
+export type EvKind = 'cut' | 'spark' | 'win' | 'lose' | 'puff' | 'pop' | 'bubble' | 'snag' | 'bounce' | 'flip' | 'peg' | 'wind' | 'warp';
+export const PORTAL_R = 26;
 export interface Ev { k: EvKind; x: number; y: number; i?: number }
 
 const rad = (d: number) => d * Math.PI / 180;
@@ -85,6 +90,8 @@ export class World {
   seen = new Set<EvKind>();
   visual: boolean;
   puffT: number[];
+  inWind = -1;
+  warpCool = 0;
 
   constructor(def: LevelDef, visual = false) {
     this.def = def;
@@ -222,6 +229,7 @@ export class World {
         if (d > r.len) { o.x = r.ax + dx * r.len / d; o.y = r.ay + dy * r.len / d; }
       }
     }
+    this.winds();
     this.collide();
     if (this.visual) this.stepChains(false);
     this.checks();
@@ -261,8 +269,36 @@ export class World {
     }
   }
 
+  winds() {
+    const o = this.orb;
+    let inside = -1;
+    (this.def.winds ?? []).forEach((z, i) => {
+      if (o.x < z.x || o.x > z.x + z.w || o.y < z.y || o.y > z.y + z.h) return;
+      inside = i;
+      const f = z.f * (this.bubble ? 1.6 : 1);
+      o.x += Math.cos(rad(z.a)) * f; o.y += Math.sin(rad(z.a)) * f;
+    });
+    if (inside >= 0 && inside !== this.inWind) this.events.push({ k: 'wind', x: o.x, y: o.y, i: inside });
+    this.inWind = inside;
+  }
+
   checks() {
     const o = this.orb;
+    // portals: enter one ring, come out of the other with the same velocity; ropes snap through
+    if (this.warpCool > 0) this.warpCool--;
+    else (this.def.portals ?? []).forEach((p, i) => {
+      if (this.warpCool > 0) return;
+      for (const [fx, fy, tx, ty] of [[p.ax, p.ay, p.bx, p.by], [p.bx, p.by, p.ax, p.ay]]) {
+        if (Math.hypot(o.x - fx, o.y - fy) < PORTAL_R) {
+          const vx = o.x - o.px, vy = o.y - o.py;
+          this.ropes.forEach((r, k) => { if (!r.cut) this.cutRope(k); });
+          o.x = tx + (o.x - fx); o.y = ty + (o.y - fy); o.px = o.x - vx; o.py = o.y - vy;
+          this.warpCool = 24;
+          this.events.push({ k: 'warp', x: fx, y: fy, i }, { k: 'warp', x: tx, y: ty, i });
+          return;
+        }
+      }
+    });
     // snags grab the orb
     (this.def.snags ?? []).forEach((s, i) => {
       if (this.snagUsed[i]) return;

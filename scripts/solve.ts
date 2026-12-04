@@ -136,6 +136,7 @@ for (const d of LEVELS) {
         const c = mutate(best, set); const r = replay(d, c);
         if (r.state === 'won' && r.used && r.sparks >= need) { const cr = robustness(d, c, need); if (cr > rb) { rb = cr; best = c; } }
       }
+      fs.writeFileSync(`test-shots/won-${d.id}.json`, JSON.stringify(best));
       const pts = path(d, best);
       // trivial paths: do nothing, or cut every rope at once at some moment
       const triv: { x: number; y: number }[] = [...path(d, [])];

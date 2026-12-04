@@ -141,6 +141,7 @@ function frame(now: number) {
         if (e.k === 'spark') { audio.sfx('spark'); updateHud(); }
         else if (e.k === 'win') { audio.sfx('win'); wonAt = now; hideHint(); }
         else if (e.k === 'lose') { audio.sfx('lose'); lostAt = now; hint(world.lostBy === 'thorn' ? 'Popped! Trying again…' : 'Lost it! Trying again…', 1100); }
+        else if (e.k === 'warp') { if (world.events.indexOf(e) % 2 === 0) audio.sfx('warp'); }
         else if (e.k !== 'peg' || Math.random() < 0.5) audio.sfx(e.k as audio.Sfx);
       }
       world.events = [];

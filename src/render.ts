@@ -1,5 +1,5 @@
 // Canvas renderer. Everything is drawn in code: no image files.
-import { World, W, H, ORB_R, BUBBLE_R, PUFF_RANGE, type Ev } from './physics';
+import { World, W, H, ORB_R, BUBBLE_R, PUFF_RANGE, PORTAL_R, type Ev, type WindDef } from './physics';
 import { WORLDS } from './levels';
 
 interface Particle { x: number; y: number; vx: number; vy: number; life: number; max: number; r: number; c: string; g?: number }
@@ -75,6 +75,8 @@ export class Renderer {
       case 'lose': this.shake = 14; this.burst(e.x, e.y, '#ff5a6e', 30, 6, 3.5); break;
       case 'flip': this.burst(w.orb.x, w.orb.y, acc, 16, 4, 2.5); break;
       case 'peg': this.burst(e.x, e.y, acc, 6, 2, 2); break;
+      case 'warp': this.burst(e.x, e.y, PORTAL_COLORS[(e.i ?? 0) % PORTAL_COLORS.length], 20, 4, 2.5); break;
+      case 'wind': this.burst(e.x, e.y, 'rgba(230,255,250,0.6)', 8, 2, 2); break;
     }
   }
 
@@ -98,6 +100,8 @@ export class Renderer {
     const d = w.def, f = this.frame;
     // puff range hints
     (d.puffs ?? []).forEach((p, i) => this.puff(p.x, p.y, p.a, w.t - w.puffT[i], i));
+    (d.winds ?? []).forEach(z => this.wind(z));
+    (d.portals ?? []).forEach((p, i) => { this.portal(p.ax, p.ay, i, 1); this.portal(p.bx, p.by, i, -1); });
     (d.strips ?? []).forEach(s => this.strip(s.x1, s.y1, s.x2, s.y2));
     (d.snags ?? []).forEach((s, i) => this.snag(s.x, s.y, s.r, w.snagUsed[i], i, wd.accent));
     (d.pegs ?? []).forEach(p => this.peg(p.x, p.y, p.r, wd.accent));
@@ -227,6 +231,49 @@ export class Renderer {
     }
     cx.closePath(); cx.fill();
     cx.fillStyle = '#ffc94a'; cx.beginPath(); cx.arc(0, 0, 4, 0, 7); cx.fill();
+    cx.restore();
+  }
+
+  wind(z: WindDef) {
+    const cx = this.cx, a = z.a * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a);
+    cx.save();
+    roundRect(cx, z.x, z.y, z.w, z.h, 22);
+    const g = cx.createLinearGradient(z.x, z.y, z.x + ux * z.w, z.y + uy * z.h);
+    g.addColorStop(0, 'rgba(180,255,240,0.03)'); g.addColorStop(1, 'rgba(180,255,240,0.10)');
+    cx.fillStyle = g; cx.fill();
+    cx.strokeStyle = 'rgba(180,255,240,0.18)'; cx.lineWidth = 1.5; cx.setLineDash([4, 8]); cx.stroke(); cx.setLineDash([]);
+    cx.clip();
+    // flowing streaks along the wind direction
+    cx.strokeStyle = 'rgba(220,255,248,0.55)'; cx.lineWidth = 2.2; cx.lineCap = 'round';
+    const span = Math.abs(ux) * z.w + Math.abs(uy) * z.h, across = Math.abs(uy) * z.w + Math.abs(ux) * z.h;
+    const cxm = z.x + z.w / 2, cym = z.y + z.h / 2;
+    for (let k = 0; k < 9; k++) {
+      const off = ((k * 0.61803) % 1 - 0.5) * across;
+      const along = ((this.frame * (1.6 + z.f * 4) + k * 97) % (span + 60)) - span / 2 - 30;
+      const x = cxm + ux * along - uy * off, y = cym + uy * along + ux * off;
+      cx.globalAlpha = 0.4 + 0.4 * Math.sin(k + this.frame / 20);
+      cx.beginPath(); cx.moveTo(x - ux * 22, y - uy * 22); cx.lineTo(x, y); cx.stroke();
+      // arrow head
+      cx.beginPath(); cx.moveTo(x - ux * 7 - uy * 5, y - uy * 7 + ux * 5); cx.lineTo(x, y); cx.lineTo(x - ux * 7 + uy * 5, y - uy * 7 - ux * 5); cx.stroke();
+    }
+    cx.restore();
+  }
+
+  portal(x: number, y: number, i: number, dir: number) {
+    const cx = this.cx, c = PORTAL_COLORS[i % PORTAL_COLORS.length], f = this.frame;
+    cx.save(); cx.translate(x, y);
+    cx.globalCompositeOperation = 'lighter';
+    const g = cx.createRadialGradient(0, 0, 2, 0, 0, PORTAL_R + 16);
+    g.addColorStop(0, hexA(c, 0.5)); g.addColorStop(0.6, hexA(c, 0.15)); g.addColorStop(1, hexA(c, 0));
+    cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, PORTAL_R + 16, 0, 7); cx.fill();
+    cx.globalCompositeOperation = 'source-over';
+    cx.fillStyle = '#05030a'; cx.beginPath(); cx.arc(0, 0, PORTAL_R - 6, 0, 7); cx.fill();
+    cx.lineCap = 'round';
+    for (let k = 0; k < 3; k++) {
+      cx.strokeStyle = hexA(c, 0.9 - k * 0.25); cx.lineWidth = 3 - k * 0.6;
+      const r = PORTAL_R - 4 - k * 6, a0 = dir * f / (14 + k * 6) + k * 2.1;
+      cx.beginPath(); cx.arc(0, 0, r, a0, a0 + 4.2); cx.stroke();
+    }
     cx.restore();
   }
 
@@ -462,6 +509,7 @@ export class Renderer {
   }
 }
 
+const PORTAL_COLORS = ['#ffd166', '#6ef3ff', '#ff7ad9'];
 export function worldOf(w: World) { return Math.max(0, Number(w.def.id.split('-')[0]) - 1); }
 
 function smooth(cx: CanvasRenderingContext2D, p: { x: number; y: number }[]) {

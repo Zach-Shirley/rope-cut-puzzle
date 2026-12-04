@@ -7,6 +7,7 @@ export const WORLDS: WorldDef[] = [
   { name: 'Ember Hollow', sub: 'Warm caves where Mox first wakes up hungry', hue: ['#1a0508', '#3a0b12', '#07020a'], accent: '#ff6a4d' },
   { name: 'Tidelight Vault', sub: 'Sunken halls full of bubbles and breezes', hue: ['#03121c', '#06303f', '#02060c'], accent: '#3fe0d0' },
   { name: 'Starforge', sub: 'A drifting forge where even gravity bends', hue: ['#0c0418', '#2a0c44', '#04020a'], accent: '#c77dff' },
+  { name: 'Skyloom', sub: 'Night winds and warp rings high above the clouds', hue: ['#031110', '#0b302b', '#010605'], accent: '#ffd166' },
 ];
 export const PER_WORLD = 8;
 
@@ -167,5 +168,53 @@ export const LEVELS: LevelDef[] = [
     strips: [{ x1: 30, y1: 720, x2: 450, y2: 720 }, { x1: 30, y1: 40, x2: 330, y2: 40 }],
     need: ['bubble', 'puff'],
     sparks: [{ x: 89, y: 324 }, { x: 186, y: 529 }, { x: 300, y: 384 }],
+  },
+  // ---------------- World 4: Skyloom ----------------
+  {
+    id: '4-1', name: 'Crosswind', intro: 'Wind streams push the berry along the arrows.',
+    ropes: [{ x: 160, y: 110, len: 150 }], orb: { x: 160, y: 260 }, goal: { x: 390, y: 690 },
+    winds: [{ x: 90, y: 340, w: 330, h: 260, a: 0, f: 0.45 }], strips: [{ x1: 60, y1: 720, x2: 260, y2: 720 }],
+    need: ['wind'], sparks: [{ x: 160, y: 320 }, { x: 173, y: 397 }, { x: 228, y: 503 }],
+  },
+  {
+    id: '4-2', name: 'Headwind',
+    ropes: [{ x: 100, y: 110, len: 170 }, { x: 330, y: 110, len: 170 }], orb: { x: 215, y: 230 }, goal: { x: 100, y: 690 },
+    winds: [{ x: 40, y: 330, w: 400, h: 130, a: 180, f: 0.18 }], thorns: [{ x: 240, y: 600, r: 26 }],
+    strips: [{ x1: 250, y1: 730, x2: 450, y2: 730 }], need: ['wind'], sparks: [{ x: 203, y: 290 }, { x: 193, y: 365 }, { x: 168, y: 470 }],
+  },
+  {
+    id: '4-3', name: 'Warp Ring', intro: 'Drop into a warp ring and pop out of its twin. Ropes snap as you pass through!',
+    ropes: [{ x: 120, y: 110, len: 160 }], orb: { x: 120, y: 270 }, portals: [{ ax: 120, ay: 500, bx: 370, by: 180 }], goal: { x: 370, y: 690 },
+    strips: [{ x1: 40, y1: 640, x2: 220, y2: 640 }], need: ['warp'], sparks: [{ x: 120, y: 343 }, { x: 120, y: 467 }, { x: 370, y: 330 }],
+  },
+  {
+    id: '4-4', name: 'Thorn Gate',
+    ropes: [{ x: 240, y: 100, len: 160 }], orb: { x: 360, y: 180 }, portals: [{ ax: 100, ay: 262, bx: 420, by: 610 }], goal: { x: 320, y: 712 },
+    strips: [{ x1: 160, y1: 560, x2: 460, y2: 560 }], thorns: [{ x: 240, y: 420, r: 24 }], need: ['warp'], sparks: [{ x: 318, y: 240 }, { x: 227, y: 259 }, { x: 145, y: 247 }],
+  },
+  {
+    id: '4-5', name: 'Lift Off',
+    ropes: [{ x: 120, y: 420, len: 120 }], orb: { x: 120, y: 540 }, bubbles: [{ x: 120, y: 650 }], goal: { x: 360, y: 260 },
+    winds: [{ x: 60, y: 120, w: 140, h: 260, a: 0, f: 0.2 }], strips: [{ x1: 40, y1: 50, x2: 440, y2: 50 }, { x1: 40, y1: 740, x2: 440, y2: 740 }],
+    need: ['bubble', 'wind'], sparks: [{ x: 120, y: 480 }, { x: 122, y: 330 }, { x: 270, y: 232 }],
+  },
+  {
+    id: '4-6', name: 'Loop Line',
+    ropes: [{ x: 360, y: 100, len: 150 }], orb: { x: 360, y: 250 }, portals: [{ ax: 360, ay: 480, bx: 90, by: 160 }],
+    snags: [{ x: 180, y: 380, r: 100 }], goal: { x: 260, y: 700 }, thorns: [{ x: 90, y: 560, r: 24 }],
+    strips: [{ x1: 300, y1: 620, x2: 460, y2: 620 }], need: ['warp', 'snag'], sparks: [{ x: 360, y: 387 }, { x: 262, y: 323 }, { x: 154, y: 477 }],
+  },
+  {
+    id: '4-7', name: 'Gale',
+    ropes: [{ x: 240, y: 90, len: 140 }], orb: { x: 240, y: 230 }, puffs: [{ x: 440, y: 420, a: 180 }],
+    winds: [{ x: 40, y: 480, w: 400, h: 120, a: 0, f: 0.16 }], goal: { x: 90, y: 700 },
+    thorns: [{ x: 240, y: 380, r: 22, move: { dx: 110, dy: 0, period: 180 } }], strips: [{ x1: 200, y1: 740, x2: 460, y2: 740 }],
+    need: ['puff', 'wind'], sparks: [{ x: 240, y: 290 }, { x: 240, y: 367 }, { x: 181, y: 473 }],
+  },
+  {
+    id: '4-8', name: 'Skyloom Crown',
+    ropes: [{ x: 100, y: 100, len: 150 }, { x: 260, y: 100, len: 170 }], orb: { x: 180, y: 220 }, bubbles: [{ x: 380, y: 600 }],
+    portals: [{ ax: 100, ay: 470, bx: 380, by: 420 }], winds: [{ x: 220, y: 120, w: 220, h: 130, a: 180, f: 0.18 }], goal: { x: 110, y: 160 },
+    strips: [{ x1: 40, y1: 720, x2: 440, y2: 720 }], thorns: [{ x: 240, y: 330, r: 22 }], need: ['warp', 'bubble'], sparks: [{ x: 138, y: 313 }, { x: 377, y: 485 }, { x: 384, y: 632 }],
   },
 ];

@@ -65,7 +65,7 @@ function noise(t: number, vol: number, dur: number, freq: number, type: BiquadFi
   n.connect(f).connect(g).connect(sfxBus); n.start(t);
 }
 
-export type Sfx = 'cut' | 'spark' | 'pop' | 'bubble' | 'puff' | 'bounce' | 'snag' | 'flip' | 'win' | 'lose' | 'click' | 'peg' | 'star';
+export type Sfx = 'cut' | 'spark' | 'pop' | 'bubble' | 'puff' | 'bounce' | 'snag' | 'flip' | 'win' | 'lose' | 'click' | 'peg' | 'star' | 'warp' | 'wind';
 let sparkStep = 0;
 export function resetSparkStep() { sparkStep = 0; }
 export function sfx(kind: Sfx) {
@@ -88,6 +88,8 @@ export function sfx(kind: Sfx) {
     case 'star': tone(sfxBus, t, mtof(91), 0.08, 0.6); tone(sfxBus, t, mtof(96), 0.03, 0.4); break;
     case 'lose': tone(sfxBus, t, 220, 0.16, 0.5, 'triangle', 70); noise(t, 0.12, 0.2, 600); break;
     case 'click': tone(sfxBus, t, mtof(84), 0.05, 0.12, 'sine'); break;
+    case 'warp': tone(sfxBus, t, 900, 0.08, 0.3, 'sine', 200); tone(sfxBus, t + 0.08, 300, 0.07, 0.3, 'sine', 1200); break;
+    case 'wind': noise(t, 0.08, 0.5, 600, 'bandpass', 1400); break;
   }
 }
 
@@ -101,6 +103,7 @@ const SONGS = [
   { chords: [[50, 53, 57, 60], [46, 50, 53, 57], [43, 46, 50, 53], [45, 49, 52, 57]], arp: [0, 2, 1, 3, 2, 1, 3, 2] },  // D minor, warm
   { chords: [[52, 55, 59, 62], [48, 52, 55, 59], [45, 48, 52, 55], [47, 50, 54, 59]], arp: [0, 1, 2, 3, 2, 3, 1, 2] },  // E minor, watery
   { chords: [[49, 52, 56, 59], [45, 49, 52, 56], [47, 51, 54, 57], [44, 48, 51, 56]], arp: [3, 1, 2, 0, 2, 1, 3, 1] },  // C# minor, starry
+  { chords: [[53, 57, 60, 64], [50, 53, 57, 60], [55, 58, 62, 65], [52, 55, 59, 62]], arp: [0, 2, 3, 1, 2, 0, 3, 2] },  // F major-ish, airy
 ];
 
 function scheduleStep(t: number, s: number) {

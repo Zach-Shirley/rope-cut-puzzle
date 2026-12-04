@@ -6,8 +6,8 @@ import sols from '../src/solutions.json';
 const S = sols as Record<string, Action[]>;
 
 describe('level set', () => {
-  it('has 3 worlds of 8 levels with unique ids and 3 sparks each', () => {
-    expect(WORLDS.length).toBe(3);
+  it('has 4 worlds of 8 levels with unique ids and 3 sparks each', () => {
+    expect(WORLDS.length).toBe(4);
     expect(LEVELS.length).toBe(WORLDS.length * PER_WORLD);
     expect(new Set(LEVELS.map(l => l.id)).size).toBe(LEVELS.length);
     for (const l of LEVELS) expect(l.sparks.length).toBe(3);

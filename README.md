@@ -6,7 +6,7 @@ Rope Cut Puzzle is a physics puzzle game for phone and desktop. A glowing berry 
 
 **Play it:** https://zach-shirley.github.io/rope-cut-puzzle/
 
-**Status:** Finished (v1.0). 24 levels in 3 worlds. Every level has a stored three-spark solution that the test suite replays on the real physics.
+**Status:** Finished (v1.0). 32 levels in 4 worlds. Every level has a stored three-spark solution that the test suite replays on the real physics.
 
 ![Rope Cut Puzzle screenshot](docs/screenshot.png)
 
@@ -20,6 +20,7 @@ Rope Cut Puzzle is a physics puzzle game for phone and desktop. A glowing berry 
 - **Snag rings** (dashed circles) catch the berry with a fresh rope when it passes through.
 - **Drums** bounce the berry. **Glowstones** are solid and deflect it.
 - **Drift hooks** slide on rails. **Orbit thorns** patrol back and forth.
+- **Wind streams** push the berry along their arrows. **Warp rings** send it out of their twin ring, and any ropes snap as it passes through.
 - The **Gravity** button (`G`) flips which way things fall.
 - `R` restarts, `Esc` pauses, and `Enter` goes to the next level from the win screen.
 
@@ -32,6 +33,7 @@ Each mechanic gets its own introduction level with a one-line hint before it is 
 | Ember Hollow | 1-1 to 1-8 | ropes, swing timing, thorns, snag rings |
 | Tidelight Vault | 2-1 to 2-8 | bubbles, gust pods, drums |
 | Starforge | 3-1 to 3-8 | glowstones, drift hooks, orbit thorns, gravity flip |
+| Skyloom | 4-1 to 4-8 | wind streams, warp rings, then mixed with bubbles, snags, gust pods and thorns |
 
 Levels unlock in order. Progress and best sparks are saved in the browser (`localStorage`).
 
@@ -66,7 +68,7 @@ It is a PWA. A generated service worker precaches every built file, so after one
 ## Verification
 
 - **Automated (vitest):** `tests/levels.test.ts`
-  - Every one of the 24 levels is replayed from its stored solution in `src/solutions.json` on the real physics, and must finish with Mox fed, **all 3 sparks** collected, and the level's featured mechanic actually used (for example the gravity flip in 3-7).
+  - Every one of the 32 levels is replayed from its stored solution in `src/solutions.json` on the real physics, and must finish with Mox fed, **all 3 sparks** collected, and the level's featured mechanic actually used (for example the gravity flip in 3-7).
   - No level can be won by doing nothing.
   - The physics is deterministic, ropes never stretch past their length, a swipe cuts a rope, and thorns pop the berry.
 - **Solver tools:** `scripts/solve.ts` (random rollouts plus hill-climbing), `scripts/grid.ts` (exhaustive timing search) and `scripts/trace.ts` (prints the berry's path and draws SVG maps). They found the stored solutions on the real simulation, and the solver measures how forgiving each one is by shifting every action by ±2 and ±4 frames.

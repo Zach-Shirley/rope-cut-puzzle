@@ -6,7 +6,7 @@ Rope Cut Puzzle is a physics puzzle game for phone and desktop. A glowing berry 
 
 **Play it:** https://zach-shirley.github.io/rope-cut-puzzle/
 
-**Status:** Finished (v1.0). 32 levels in 4 worlds. Every level has a stored three-spark solution that the test suite replays on the real physics.
+**Status:** Finished (v1.1). 32 levels in 4 worlds. Every level has a stored three-spark solution that the test suite replays on the real physics.
 
 ![Rope Cut Puzzle screenshot](docs/screenshot.png)
 
@@ -21,7 +21,7 @@ Rope Cut Puzzle is a physics puzzle game for phone and desktop. A glowing berry 
 - **Drums** bounce the berry. **Glowstones** are solid and deflect it.
 - **Drift hooks** slide on rails. **Orbit thorns** patrol back and forth.
 - **Wind streams** push the berry along their arrows. **Warp rings** send it out of their twin ring, and any ropes snap as it passes through.
-- The **Gravity** button (`G`) flips which way things fall.
+- The **⇅ Gravity** button in the top bar (`G`) flips which way things fall.
 - `R` restarts, `Esc` pauses, and `Enter` goes to the next level from the win screen.
 
 Each mechanic gets its own introduction level with a one-line hint before it is mixed with the others.
@@ -74,6 +74,7 @@ It is a PWA. A generated service worker precaches every built file, so after one
 - **Solver tools:** `scripts/solve.ts` (random rollouts plus hill-climbing), `scripts/grid.ts` (exhaustive timing search) and `scripts/trace.ts` (prints the berry's path and draws SVG maps). They found the stored solutions on the real simulation, and the solver measures how forgiving each one is by shifting every action by ±2 and ±4 frames.
 - **Browser checks:** headless Chromium screenshots at desktop size and at 375 px wide (no sideways scroll), console error checks, and an offline reload under `/play/rope-cut-puzzle/`.
 - **AI play-test:** a Claude (Sonnet) subagent played the live build in Chromium with real mouse, touch and keyboard input: the first-run flow, all 24 levels won with 3 sparks, keyboard-only play, and a 375×740 touch layout. Verdict: ship, with zero console errors. It found the 3-spark timing windows too tight on several levels. Sparks were then moved to where nearby trajectories overlap, the pickup radius was enlarged, and 3-5 and 3-6 were simplified. Other fixes from its report: the hint hides on your first move, the Gravity button sits beside the board on desktop, gravity arrows no longer cover gust pods, and the level grid shows level names.
+- **AI play-test 2 (World 4):** a second subagent played the new Skyloom levels and rechecked mobile. It found that 4-2 needed an exact frame-perfect stagger, that 4-8's perfect run was tight, that the floating Gravity button covered the thorn strip on a phone, and that the world tabs had uneven heights. 4-2 was redesigned as a single-rope swing into the wind (about 10 frames to win with all sparks, repeating every swing). 4-8 got a wider stored line. The Gravity button moved into the top bar, and the tabs now share one height.
 - **Timing windows** (`scripts/windows.ts`): for each stored solution, how many frames each move can shift and still win with all 3 sparks. Most moves allow 6 to 120 frames. A few late-level moves need about 4 frames (around 70 ms), for example the first cut in 1-8 and 3-8 and the pop in 2-8. Winning without all sparks is more forgiving.
 - **Not tested:** real phones and tablets (only emulated touch and viewport), real players in the target age group, and sound quality on real speakers.
 

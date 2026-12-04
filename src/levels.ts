@@ -134,7 +134,7 @@ export const LEVELS: LevelDef[] = [
     sparks: [{ x: 240, y: 380 }, { x: 240, y: 470 }, { x: 240, y: 580 }],
   },
   {
-    id: '3-4', name: 'Upside Down', intro: 'Tap the gravity button (or press G) to flip which way things fall.',
+    id: '3-4', name: 'Upside Down', intro: 'Tap the ⇅ gravity button at the top (or press G) to flip which way things fall.',
     ropes: [{ x: 240, y: 560, len: 140 }], orb: { x: 240, y: 420 }, goal: { x: 240, y: 110 }, flip: true,
     sparks: [{ x: 240, y: 340 }, { x: 240, y: 260 }, { x: 240, y: 180 }],
   },
@@ -178,9 +178,9 @@ export const LEVELS: LevelDef[] = [
   },
   {
     id: '4-2', name: 'Headwind',
-    ropes: [{ x: 100, y: 110, len: 170 }, { x: 330, y: 110, len: 170 }], orb: { x: 215, y: 230 }, goal: { x: 100, y: 690 },
-    winds: [{ x: 40, y: 330, w: 400, h: 130, a: 180, f: 0.18 }], thorns: [{ x: 240, y: 600, r: 26 }],
-    strips: [{ x1: 250, y1: 730, x2: 450, y2: 730 }], need: ['wind'], sparks: [{ x: 203, y: 290 }, { x: 193, y: 365 }, { x: 168, y: 470 }],
+    ropes: [{ x: 300, y: 110, len: 150 }], orb: { x: 430, y: 180 }, goal: { x: 120, y: 690 },
+    winds: [{ x: 40, y: 330, w: 400, h: 200, a: 180, f: 0.3 }], thorns: [{ x: 340, y: 640, r: 26 }],
+    strips: [{ x1: 250, y1: 730, x2: 450, y2: 730 }], need: ['wind'], sparks: [{ x: 341, y: 254 }, { x: 258, y: 254 }, { x: 225, y: 320 }],
   },
   {
     id: '4-3', name: 'Warp Ring', intro: 'Drop into a warp ring and pop out of its twin. Ropes snap as you pass through!',

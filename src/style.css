@@ -41,15 +41,16 @@ canvas { display: block; position: fixed; inset: 0; cursor: crosshair; }
   opacity: 0; pointer-events: none; transition: opacity .35s, transform .35s; z-index: 4;
 }
 .hint.show { opacity: 1; transform: translate(-50%, 0); }
-.gravity {
-  position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 6;
-  height: 54px; padding: 0 20px; border-radius: 27px; border: 1px solid rgba(199, 125, 255, 0.6);
-  background: linear-gradient(135deg, rgba(120, 50, 190, 0.85), rgba(40, 12, 70, 0.9)); color: #fff; font: 600 15px/1 inherit;
-  font-family: inherit; box-shadow: 0 0 24px rgba(199, 125, 255, 0.45); cursor: pointer; display: flex; align-items: center; gap: 8px;
+.pill.gravity {
+  flex: none; padding: 0 14px; cursor: pointer; font: 600 14px/1 inherit; font-family: inherit;
+  border-color: rgba(199, 125, 255, 0.6); background: linear-gradient(135deg, rgba(120, 50, 190, 0.85), rgba(40, 12, 70, 0.9));
+  box-shadow: 0 0 18px rgba(199, 125, 255, 0.45);
 }
-.gravity span { font-size: 20px; }
-.gravity.up span { transform: scaleY(-1); }
-.gravity:active { transform: scale(0.96); }
+.pill.gravity em { font-style: normal; }
+.pill.gravity span { font-size: 18px; display: inline-block; transition: transform .2s; }
+.pill.gravity.up span { transform: scaleY(-1); }
+.pill.gravity:active { transform: scale(0.96); }
+@media (max-width: 420px) { .pill.gravity { padding: 0 12px; } .pill.gravity em { display: none; } }
 
 .overlay {
   position: fixed; inset: 0; display: grid; place-items: center; z-index: 10; padding: 16px;
@@ -100,7 +101,8 @@ kbd { font: 600 12px/1 inherit; font-family: inherit; padding: 2px 6px; border-r
 .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .tab {
   border-radius: 18px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); color: var(--ink); padding: 10px 6px;
-  font: 600 14px/1.2 inherit; font-family: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 4px; align-items: center;
+  font: 600 14px/1.2 inherit; font-family: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 4px; align-items: center; justify-content: center;
+  min-height: 64px;
 }
 .tab small { color: var(--dim); font-weight: 500; font-size: 12px; }
 .tab[aria-selected='true'] { border-color: var(--wacc, var(--accent)); box-shadow: 0 0 18px color-mix(in srgb, var(--wacc, var(--accent)) 35%, transparent); background: rgba(255, 255, 255, 0.08); }

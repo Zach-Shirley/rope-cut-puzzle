@@ -215,13 +215,7 @@ function flip() {
   world.flip();
   $('gravity').classList.toggle('up', world.gdir < 0);
 }
-function placeGravity() {
-  const g = $('gravity');
-  g.style.right = Math.max(14, rnd.vw - (rnd.ox + 480 * rnd.scale) + 12) + 'px';
-  g.style.bottom = Math.max(18, rnd.vh - (rnd.oy + 800 * rnd.scale) + 12) + 'px';
-}
-placeGravity();
-window.addEventListener('resize', () => { rnd.resize(); placeGravity(); });
+window.addEventListener('resize', () => rnd.resize());
 window.addEventListener('blur', () => pause());
 
 // ---------------- buttons ----------------

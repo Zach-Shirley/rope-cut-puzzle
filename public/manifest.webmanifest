@@ -1,0 +1,17 @@
+{
+  "name": "Snipshade",
+  "short_name": "Snipshade",
+  "description": "Snip ropes, swing glowberries and feed Mox, a hungry little shadow.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#12040a",
+  "theme_color": "#12040a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

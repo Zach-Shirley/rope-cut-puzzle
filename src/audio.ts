@@ -1,0 +1,141 @@
+// All sound is synthesised with Web Audio: no audio files.
+// Music: an original slow ambient piece per world (pad, sub bass, plucked arpeggio, soft pulse).
+
+let ctx: AudioContext | null = null;
+let master: GainNode, sfxBus: GainNode, musicBus: GainNode, verb: ConvolverNode;
+const KEY = 'snipshade';
+const prefs = { music: localStorage.getItem(`${KEY}.music`) !== '0', sfx: localStorage.getItem(`${KEY}.sfx`) !== '0' };
+const MUSIC_VOL = 0.3;
+
+function ensure() {
+  if (ctx) return ctx;
+  const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+  if (!AC) return null;
+  ctx = new AC();
+  master = ctx.createGain(); master.gain.value = 0.85; master.connect(ctx.destination);
+  verb = ctx.createConvolver();
+  const len = ctx.sampleRate * 3, buf = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2); }
+  verb.buffer = buf;
+  const wet = ctx.createGain(); wet.gain.value = 0.45; verb.connect(wet).connect(master);
+  sfxBus = ctx.createGain(); sfxBus.gain.value = prefs.sfx ? 0.8 : 0; sfxBus.connect(master);
+  const sfxVerb = ctx.createGain(); sfxVerb.gain.value = 0.25; sfxBus.connect(sfxVerb).connect(verb);
+  musicBus = ctx.createGain(); musicBus.gain.value = prefs.music ? MUSIC_VOL : 0; musicBus.connect(master); musicBus.connect(verb);
+  return ctx;
+}
+export function unlock() {
+  const c = ensure();
+  if (c && c.state === 'suspended') c.resume();
+  if (c && !timer) startMusic();
+}
+export const getPrefs = () => ({ ...prefs });
+export function setMusic(on: boolean) {
+  prefs.music = on; localStorage.setItem(`${KEY}.music`, on ? '1' : '0');
+  if (ctx) musicBus.gain.setTargetAtTime(on ? MUSIC_VOL : 0, ctx.currentTime, 0.1);
+}
+export function setSfx(on: boolean) {
+  prefs.sfx = on; localStorage.setItem(`${KEY}.sfx`, on ? '1' : '0');
+  if (ctx) sfxBus.gain.setTargetAtTime(on ? 0.8 : 0, ctx.currentTime, 0.05);
+}
+
+const mtof = (m: number) => 440 * 2 ** ((m - 69) / 12);
+function tone(bus: AudioNode, t: number, f: number, vol: number, dur: number, type: OscillatorType = 'sine', f2?: number, attack = 0.005) {
+  const c = ctx!;
+  const o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(bus); o.start(t); o.stop(t + dur + 0.05);
+}
+function pluck(bus: AudioNode, t: number, f: number, vol: number, dur = 0.9) {
+  const c = ctx!;
+  const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f;
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 2;
+  lp.frequency.setValueAtTime(f * 6, t); lp.frequency.exponentialRampToValueAtTime(f * 1.2, t + dur * 0.6);
+  const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(lp).connect(g).connect(bus); o.start(t); o.stop(t + dur + 0.05);
+}
+function noise(t: number, vol: number, dur: number, freq: number, type: BiquadFilterType = 'bandpass', f2?: number) {
+  const c = ctx!;
+  const b = c.createBuffer(1, Math.max(1, c.sampleRate * dur), c.sampleRate);
+  const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const n = c.createBufferSource(); n.buffer = b;
+  const f = c.createBiquadFilter(); f.type = type; f.frequency.setValueAtTime(freq, t);
+  if (f2) f.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  const g = c.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  n.connect(f).connect(g).connect(sfxBus); n.start(t);
+}
+
+export type Sfx = 'cut' | 'spark' | 'pop' | 'bubble' | 'puff' | 'bounce' | 'snag' | 'flip' | 'win' | 'lose' | 'click' | 'peg' | 'star';
+let sparkStep = 0;
+export function resetSparkStep() { sparkStep = 0; }
+export function sfx(kind: Sfx) {
+  const c = ensure(); if (!c || !prefs.sfx) return;
+  const t = c.currentTime + 0.005;
+  switch (kind) {
+    case 'cut': noise(t, 0.22, 0.09, 5200, 'highpass'); tone(sfxBus, t, 1400, 0.06, 0.08, 'triangle', 600); break;
+    case 'spark': { const sc = [79, 83, 86]; const m = sc[Math.min(sparkStep++, 2)]; tone(sfxBus, t, mtof(m), 0.11, 0.8); tone(sfxBus, t, mtof(m + 12), 0.04, 0.4); break; }
+    case 'pop': tone(sfxBus, t, 900, 0.14, 0.09, 'sine', 300); noise(t, 0.08, 0.05, 3000); break;
+    case 'bubble': tone(sfxBus, t, 260, 0.12, 0.25, 'sine', 620); break;
+    case 'puff': noise(t, 0.22, 0.35, 900, 'bandpass', 2400); break;
+    case 'bounce': tone(sfxBus, t, 140, 0.25, 0.28, 'sine', 70); tone(sfxBus, t, 420, 0.06, 0.12, 'triangle', 300); break;
+    case 'snag': pluck(sfxBus, t, mtof(57), 0.12, 0.5); tone(sfxBus, t, mtof(69), 0.05, 0.3, 'triangle'); break;
+    case 'flip': tone(sfxBus, t, 200, 0.1, 0.4, 'sawtooth', 900); tone(sfxBus, t + 0.05, 300, 0.05, 0.35, 'sine', 1200); break;
+    case 'peg': tone(sfxBus, t, mtof(88), 0.05, 0.3, 'sine'); break;
+    case 'win':
+      tone(sfxBus, t, 180, 0.2, 0.18, 'sine', 90); // chomp
+      [72, 76, 79, 84, 88].forEach((m, i) => pluck(sfxBus, t + 0.15 + i * 0.08, mtof(m), 0.08, 1.2));
+      break;
+    case 'star': tone(sfxBus, t, mtof(91), 0.08, 0.6); tone(sfxBus, t, mtof(96), 0.03, 0.4); break;
+    case 'lose': tone(sfxBus, t, 220, 0.16, 0.5, 'triangle', 70); noise(t, 0.12, 0.2, 600); break;
+    case 'click': tone(sfxBus, t, mtof(84), 0.05, 0.12, 'sine'); break;
+  }
+}
+
+// ---- music ----
+let timer = 0, step = 0, next = 0, world = 0;
+export function setWorld(i: number) { world = i; }
+const BPM = 84;
+const S16 = 60 / BPM / 4;
+// per world: chord roots (midi) and chord shapes
+const SONGS = [
+  { chords: [[50, 53, 57, 60], [46, 50, 53, 57], [43, 46, 50, 53], [45, 49, 52, 57]], arp: [0, 2, 1, 3, 2, 1, 3, 2] },  // D minor, warm
+  { chords: [[52, 55, 59, 62], [48, 52, 55, 59], [45, 48, 52, 55], [47, 50, 54, 59]], arp: [0, 1, 2, 3, 2, 3, 1, 2] },  // E minor, watery
+  { chords: [[49, 52, 56, 59], [45, 49, 52, 56], [47, 51, 54, 57], [44, 48, 51, 56]], arp: [3, 1, 2, 0, 2, 1, 3, 1] },  // C# minor, starry
+];
+
+function scheduleStep(t: number, s: number) {
+  const song = SONGS[world] ?? SONGS[0];
+  const bar = Math.floor(s / 16) % 4, pos = s % 16;
+  const ch = song.chords[bar];
+  const c = ctx!;
+  if (pos === 0) {
+    // pad
+    for (const m of ch) {
+      const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m); o.detune.value = (Math.random() - 0.5) * 12;
+      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700;
+      const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.012, t + 1.2); g.gain.linearRampToValueAtTime(0.0001, t + S16 * 16 + 0.3);
+      o.connect(lp).connect(g).connect(musicBus); o.start(t); o.stop(t + S16 * 16 + 0.4);
+    }
+    tone(musicBus, t, mtof(ch[0] - 12), 0.11, S16 * 14, 'sine', undefined, 0.2);
+  }
+  // soft pulse
+  if (pos % 4 === 0) tone(musicBus, t, 60, 0.05, 0.25, 'sine', 40);
+  // arpeggio (skips every 4th cycle so it breathes)
+  const cycle = Math.floor(s / 64);
+  if (cycle % 4 !== 3 && pos % 2 === 0) {
+    const idx = song.arp[(pos / 2) % 8];
+    pluck(musicBus, t, mtof(ch[idx] + 12 + (cycle % 2 && pos >= 8 ? 12 : 0)), 0.035, 0.7);
+  }
+}
+function startMusic() {
+  const c = ctx!;
+  next = c.currentTime + 0.1;
+  timer = window.setInterval(() => {
+    if (c.state !== 'running') return;
+    while (next < c.currentTime + 0.25) { scheduleStep(next, step++); next += S16; }
+  }, 40);
+}
+document.addEventListener('visibilitychange', () => {
+  if (!ctx) return;
+  if (document.hidden) ctx.suspend(); else ctx.resume();
+});

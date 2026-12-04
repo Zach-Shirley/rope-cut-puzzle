@@ -45,7 +45,7 @@ export const W = 480, H = 800;
 export const ORB_R = 18;
 export const BUBBLE_R = 30;
 export const GOAL_R = 34;
-export const SPARK_R = 16;
+export const SPARK_R = 26; // generous pickup radius (the star drawn is smaller) so 3-spark runs don't need frame-perfect timing
 export const PUFF_RANGE = 330;
 const G = 0.32;
 const MAX_V = 26;

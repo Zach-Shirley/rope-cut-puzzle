@@ -419,7 +419,9 @@ export class Renderer {
     const cx = this.cx, up = w.gdir < 0;
     cx.save(); cx.globalAlpha = 0.5;
     cx.strokeStyle = acc; cx.lineWidth = 3; cx.lineCap = 'round';
+    const puffs = w.def.puffs ?? [];
     for (const x of [24, W - 24]) {
+      if (puffs.some(p => Math.abs(p.x - x) < 70 && Math.abs(p.y - H / 2) < 110)) continue;
       for (let k = 0; k < 3; k++) {
         const y = H / 2 + (up ? -1 : 1) * (((this.frame * 0.6 + k * 30) % 90) - 45);
         cx.beginPath();

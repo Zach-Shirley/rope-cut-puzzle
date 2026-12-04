@@ -56,7 +56,7 @@ function buildLevels() {
     b.type = 'button'; b.className = 'lv' + (i === next && !isDone(i) ? ' next' : '');
     if (unlocked(i)) {
       const n = save.best[l.id] ?? 0;
-      b.innerHTML = `${k + 1}<span class="st">${[0, 1, 2].map(s => `<i class="spk${s < n ? ' on' : ''}"></i>`).join('')}</span>`;
+      b.innerHTML = `${k + 1}<small class="nm">${l.name}</small><span class="st">${[0, 1, 2].map(s => `<i class="spk${s < n ? ' on' : ''}"></i>`).join('')}</span>`;
       b.title = l.name;
       b.onclick = () => { audio.sfx('click'); start(i); };
     } else {
@@ -165,6 +165,7 @@ cv.addEventListener('pointerdown', e => {
   cv.setPointerCapture(e.pointerId);
   rnd.showKeys = false;
   down = true;
+  if (world.t > 30) hideHint();
   const p = rnd.toWorld(e.clientX, e.clientY);
   lastP = p;
   rnd.addTrail(p.x, p.y);
@@ -198,6 +199,7 @@ window.addEventListener('keydown', e => {
   if (!$('levels').hidden && k === 'Escape') { show('menu'); return; }
   if (!world || !running) return;
   rnd.showKeys = true;
+  if (world.t > 30) hideHint();
   if (k >= '1' && k <= '9') world.cutRope(Number(k) - 1);
   else if (k === ' ') { e.preventDefault(); world.pop(); }
   else if (k === 'z' || k === 'Z') world.puff(0);
@@ -212,7 +214,13 @@ function flip() {
   world.flip();
   $('gravity').classList.toggle('up', world.gdir < 0);
 }
-window.addEventListener('resize', () => rnd.resize());
+function placeGravity() {
+  const g = $('gravity');
+  g.style.right = Math.max(14, rnd.vw - (rnd.ox + 480 * rnd.scale) + 12) + 'px';
+  g.style.bottom = Math.max(18, rnd.vh - (rnd.oy + 800 * rnd.scale) + 12) + 'px';
+}
+placeGravity();
+window.addEventListener('resize', () => { rnd.resize(); placeGravity(); });
 window.addEventListener('blur', () => pause());
 
 // ---------------- buttons ----------------

@@ -25,13 +25,13 @@ export const LEVELS: LevelDef[] = [
   {
     id: '1-3', name: 'Pendulum', intro: 'Let it swing, then snip at the right moment.',
     ropes: [{ x: 130, y: 110, len: 235 }], orb: { x: 340, y: 210 }, goal: { x: 110, y: 690 },
-    sparks: [{ x: 300, y: 275 }, { x: 226, y: 390 }, { x: 168, y: 555 }],
+    sparks: [{ x: 299, y: 273 }, { x: 209, y: 385 }, { x: 150, y: 513 }],
   },
   {
     id: '1-4', name: 'Thornfloor', intro: 'Thorns pop the glowberry. Keep it clear!',
     ropes: [{ x: 240, y: 100, len: 150 }, { x: 420, y: 160, len: 200 }], orb: { x: 240, y: 250 }, goal: { x: 400, y: 690 },
     strips: [{ x1: 120, y1: 500, x2: 300, y2: 500 }],
-    sparks: [{ x: 330, y: 330 }, { x: 350, y: 452 }, { x: 410, y: 560 }],
+    sparks: [{ x: 305, y: 340 }, { x: 350, y: 455 }, { x: 382, y: 573 }],
   },
   {
     id: '1-5', name: 'Three Knots',
@@ -50,14 +50,14 @@ export const LEVELS: LevelDef[] = [
     id: '1-7', name: 'Hand to Hand',
     ropes: [{ x: 150, y: 110, len: 150 }], orb: { x: 290, y: 160 }, snags: [{ x: 300, y: 390, r: 90 }, { x: 400, y: 520, r: 85 }], goal: { x: 400, y: 700 },
     strips: [{ x1: 30, y1: 620, x2: 330, y2: 620 }],
-    sparks: [{ x: 300, y: 360 }, { x: 335, y: 473 }, { x: 410, y: 520 }],
+    sparks: [{ x: 271, y: 349 }, { x: 332, y: 474 }, { x: 425, y: 583 }],
   },
   {
     id: '1-8', name: 'Hollow Heart',
     ropes: [{ x: 100, y: 100, len: 170 }], orb: { x: 260, y: 150 }, snags: [{ x: 330, y: 420, r: 95 }], goal: { x: 400, y: 700 },
     thorns: [{ x: 230, y: 580, r: 24 }, { x: 330, y: 250, r: 22 }],
     strips: [{ x1: 40, y1: 720, x2: 260, y2: 720 }], need: ['snag'],
-    sparks: [{ x: 158, y: 318 }, { x: 257, y: 451 }, { x: 328, y: 600 }],
+    sparks: [{ x: 152, y: 313 }, { x: 251, y: 440 }, { x: 322, y: 586 }],
   },
 
   // ---------------- World 2: Tidelight Vault ----------------
@@ -76,7 +76,7 @@ export const LEVELS: LevelDef[] = [
     id: '2-3', name: 'Gust Pod', intro: 'Tap a gust pod to blow the berry the way it points.',
     ropes: [{ x: 120, y: 100, len: 180 }], orb: { x: 120, y: 280 }, puffs: [{ x: 50, y: 420, a: 0 }], goal: { x: 390, y: 690 },
     strips: [{ x1: 60, y1: 720, x2: 300, y2: 720 }],
-    sparks: [{ x: 120, y: 360 }, { x: 220, y: 470 }, { x: 330, y: 590 }],
+    sparks: [{ x: 120, y: 367 }, { x: 232, y: 477 }, { x: 297, y: 548 }],
   },
   {
     id: '2-4', name: 'Bubble Breeze',
@@ -102,7 +102,7 @@ export const LEVELS: LevelDef[] = [
     ropes: [{ x: 240, y: 90, len: 140 }], orb: { x: 240, y: 230 }, bubbles: [{ x: 240, y: 470 }],
     puffs: [{ x: 440, y: 300, a: 180 }, { x: 40, y: 600, a: 0 }], goal: { x: 400, y: 680 },
     strips: [{ x1: 140, y1: 40, x2: 470, y2: 40 }], thorns: [{ x: 240, y: 620, r: 26 }],
-    sparks: [{ x: 166, y: 212 }, { x: 280, y: 360 }, { x: 330, y: 650 }],
+    sparks: [{ x: 167, y: 210 }, { x: 276, y: 350 }, { x: 328, y: 557 }],
   },
   {
     id: '2-8', name: 'Tidelight Crown',
@@ -110,7 +110,7 @@ export const LEVELS: LevelDef[] = [
     puffs: [{ x: 40, y: 300, a: 0 }], drums: [{ x: 250, y: 700, a: -80, w: 50 }], goal: { x: 410, y: 520 },
     strips: [{ x1: 40, y1: 650, x2: 220, y2: 650 }, { x1: 40, y1: 50, x2: 300, y2: 50 }],
     need: ['bubble', 'puff', 'pop'],
-    sparks: [{ x: 120, y: 420 }, { x: 186, y: 258 }, { x: 313, y: 368 }],
+    sparks: [{ x: 120, y: 421 }, { x: 192, y: 285 }, { x: 310, y: 361 }],
   },
 
   // ---------------- World 3: Starforge ----------------
@@ -141,15 +141,15 @@ export const LEVELS: LevelDef[] = [
     id: '3-5', name: 'Flip Side',
     ropes: [{ x: 100, y: 110, len: 180 }], orb: { x: 250, y: 200 }, goal: { x: 380, y: 140 }, flip: true,
     strips: [{ x1: 40, y1: 760, x2: 440, y2: 760 }],
-    sparks: [{ x: 160, y: 420 }, { x: 280, y: 450 }, { x: 360, y: 280 }],
+    sparks: [{ x: 199, y: 261 }, { x: 76, y: 329 }, { x: 334, y: 327 }],
   },
   {
     id: '3-6', name: 'Rail Yard',
     ropes: [{ x: 240, y: 90, len: 150, rail: { dx: 160, dy: 0, period: 240 } }], orb: { x: 240, y: 240 },
-    snags: [{ x: 120, y: 440, r: 100 }], goal: { x: 370, y: 700 },
-    thorns: [{ x: 335, y: 560, r: 24, move: { dx: 0, dy: 100, period: 160 } }], strips: [{ x1: 30, y1: 740, x2: 220, y2: 740 }],
+    snags: [{ x: 130, y: 450, r: 125 }], goal: { x: 370, y: 700 },
+    thorns: [{ x: 345, y: 520, r: 22, move: { dx: 0, dy: 60, period: 200 } }], strips: [{ x1: 30, y1: 740, x2: 220, y2: 740 }],
     need: ['snag'],
-    sparks: [{ x: 269, y: 299 }, { x: 40, y: 501 }, { x: 280, y: 592 }],
+    sparks: [{ x: 240, y: 327 }, { x: 89, y: 568 }, { x: 220, y: 537 }],
   },
   {
     id: '3-7', name: 'Starfall',
@@ -166,6 +166,6 @@ export const LEVELS: LevelDef[] = [
     thorns: [{ x: 290, y: 400, r: 24, move: { dx: 0, dy: 120, period: 180 } }],
     strips: [{ x1: 30, y1: 720, x2: 450, y2: 720 }, { x1: 30, y1: 40, x2: 330, y2: 40 }],
     need: ['bubble', 'puff'],
-    sparks: [{ x: 92, y: 332 }, { x: 186, y: 526 }, { x: 312, y: 396 }],
+    sparks: [{ x: 89, y: 324 }, { x: 186, y: 529 }, { x: 300, y: 384 }],
   },
 ];

@@ -113,6 +113,7 @@ kbd { font: 600 12px/1 inherit; font-family: inherit; padding: 2px 6px; border-r
 .lv:hover:not(:disabled) { border-color: var(--wacc, var(--accent)); }
 .lv:disabled { cursor: default; opacity: 0.45; font-size: 12px; font-weight: 500; color: var(--dim); }
 .lv .st { display: flex; gap: 2px; }
+.lv .nm { font-size: 10px; font-weight: 500; color: var(--dim); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.1; }
 .lv .st .spk { width: 12px; height: 12px; }
 .lv.next { border-color: var(--wacc, var(--accent)); animation: glow 1.8s ease-in-out infinite; }
 @keyframes glow { 50% { box-shadow: 0 0 18px color-mix(in srgb, var(--wacc, var(--accent)) 45%, transparent); } }
@@ -128,6 +129,7 @@ kbd { font: 600 12px/1 inherit; font-family: inherit; padding: 2px 6px; border-r
   .btn { min-height: 42px; }
   .level-grid { grid-template-columns: repeat(8, 1fr); gap: 6px; }
   .lv { border-radius: 14px; font-size: 16px; }
+  .lv .nm { display: none; }
 }
 @media (max-width: 380px) {
   .pill.title { font-size: 13px; padding: 0 10px; }

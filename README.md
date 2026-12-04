@@ -71,13 +71,15 @@ It is a PWA. A generated service worker precaches every built file, so after one
   - The physics is deterministic, ropes never stretch past their length, a swipe cuts a rope, and thorns pop the berry.
 - **Solver tools:** `scripts/solve.ts` (random rollouts plus hill-climbing), `scripts/grid.ts` (exhaustive timing search) and `scripts/trace.ts` (prints the berry's path and draws SVG maps). They found the stored solutions on the real simulation, and the solver measures how forgiving each one is by shifting every action by ±2 and ±4 frames.
 - **Browser checks:** headless Chromium screenshots at desktop size and at 375 px wide (no sideways scroll), console error checks, and an offline reload under `/play/rope-cut-puzzle/`.
-- **AI play-test:** a Claude subagent played the game in a browser with real swipes, keys and menus, and its findings were fixed.
+- **AI play-test:** a Claude (Sonnet) subagent played the live build in Chromium with real mouse, touch and keyboard input: the first-run flow, all 24 levels won with 3 sparks, keyboard-only play, and a 375×740 touch layout. Verdict: ship, with zero console errors. It found the 3-spark timing windows too tight on several levels. Sparks were then moved to where nearby trajectories overlap, the pickup radius was enlarged, and 3-5 and 3-6 were simplified. Other fixes from its report: the hint hides on your first move, the Gravity button sits beside the board on desktop, gravity arrows no longer cover gust pods, and the level grid shows level names.
+- **Timing windows** (`scripts/windows.ts`): for each stored solution, how many frames each move can shift and still win with all 3 sparks. Most moves allow 6 to 120 frames. A few late-level moves need about 4 frames (around 70 ms), for example the first cut in 1-8 and 3-8 and the pop in 2-8. Winning without all sparks is more forgiving.
 - **Not tested:** real phones and tablets (only emulated touch and viewport), real players in the target age group, and sound quality on real speakers.
 
 ## Known limitations
 
 - Ropes don't collide with anything. They pass through thorns and glowstones, and only the berry collides.
-- The solver proves each level *can* be beaten with three sparks. Some solutions need tight timing, so a few levels may feel hard for younger players.
+- The tests prove each level *can* be beaten with three sparks. On a few late levels a perfect run needs timing within about 4 frames, which may be hard for younger players. Simply feeding Mox is easier.
+- Not tested on real phones; headless rendering only. Performance on low-end devices is unknown.
 - Progress is saved per browser only. There are no accounts and no cloud sync.
 
 ## Story

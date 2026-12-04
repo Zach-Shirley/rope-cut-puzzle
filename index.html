@@ -17,7 +17,7 @@
 
     <div class="hud" id="hud" hidden>
       <button class="pill icon" id="pause" type="button" aria-label="Pause">❚❚</button>
-      <div class="pill title"><span id="lvl-id"></span><b id="lvl-name"></b></div>
+      <div class="pill title"><span id="lvl-id"></span><b id="lvl-name"></b><i class="steady-tag" aria-label="Steady on">🐢</i></div>
       <div class="pill sparks" id="sparks" aria-label="Sparks"></div>
       <button class="pill gravity" id="gravity" type="button" hidden aria-label="Flip gravity (G)"><span>⇅</span><em>Gravity</em></button>
       <button class="pill icon" id="restart-btn" type="button" aria-label="Restart (R)">↻</button>
@@ -34,6 +34,7 @@
         <div class="toggles">
           <button class="chip" id="music-btn" type="button" aria-pressed="true">♪ Music</button>
           <button class="chip" id="sfx-btn" type="button" aria-pressed="true">🔊 Sound</button>
+          <button class="chip" id="steady-btn" type="button" aria-pressed="false" title="Slows time to 60% so timing is easier. Sparks still count.">🐢 Steady</button>
         </div>
       </div>
     </section>
@@ -59,6 +60,7 @@
           <li><b>Wind streams</b> push the berry along their arrows. <b>Warp rings</b> send it out of their twin (ropes snap as it passes).</li>
           <li><b>Lodestones</b> pull the berry while switched on: tap one (or press <kbd>A</kbd>, <kbd>S</kbd>, <kbd>D</kbd>) to switch it on or off. Close up, they hold the berry until you let go.</li>
           <li><b>Gravity</b> button (<kbd>G</kbd>) flips which way things fall. <kbd>R</kbd> restarts, <kbd>Esc</kbd> pauses.</li>
+          <li>Timing too tricky? Switch on <b>🐢 Steady</b> (menu or pause, or <kbd>T</kbd>) to slow time down. Sparks still count.</li>
         </ul>
         <button class="btn primary" id="how-close" type="button">Got it</button>
       </div>
@@ -74,6 +76,7 @@
         <div class="toggles">
           <button class="chip" id="music-btn2" type="button" aria-pressed="true">♪ Music</button>
           <button class="chip" id="sfx-btn2" type="button" aria-pressed="true">🔊 Sound</button>
+          <button class="chip" id="steady-btn2" type="button" aria-pressed="false" title="Slows time to 60% so timing is easier. Sparks still count.">🐢 Steady</button>
         </div>
       </div>
     </section>

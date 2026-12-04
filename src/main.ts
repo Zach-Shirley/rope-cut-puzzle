@@ -6,7 +6,9 @@ import * as audio from './audio';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const SAVE = 'rope-cut-puzzle.v1';
-interface Save { best: Record<string, number> }
+interface Save { best: Record<string, number>; steady?: boolean }
+// Steady mode runs the same physics at this fraction of real time: every timing window lasts longer
+const STEADY = 0.6;
 const save: Save = (() => { try { return { best: {}, ...JSON.parse(localStorage.getItem(SAVE) || '{}') }; } catch { return { best: {} }; } })();
 const persist = () => localStorage.setItem(SAVE, JSON.stringify(save));
 
@@ -18,6 +20,7 @@ let lostAt = -1, wonAt = -1;
 let acc = 0, last = performance.now();
 let tabWorld = 0;
 let hintTimer = 0;
+let misses = 0, missIdx = -1;
 
 const isDone = (i: number) => save.best[LEVELS[i].id] !== undefined;
 const unlocked = (i: number) => i === 0 || isDone(i - 1);
@@ -87,6 +90,7 @@ function updateHud() {
 
 // ---------------- game flow ----------------
 function start(i: number) {
+  if (i !== missIdx) { misses = 0; missIdx = i; }
   levelIdx = i;
   const def: LevelDef = LEVELS[i];
   world = new World(def, true);
@@ -96,6 +100,7 @@ function start(i: number) {
   audio.unlock(); audio.setWorld(worldOf(world)); audio.resetSparkStep();
   $('lvl-id').textContent = def.id;
   $('lvl-name').textContent = def.name;
+  if (!save.steady && misses > 0 && misses % 4 === 0) setTimeout(() => hint('Too fast? Pause and switch on 🐢 Steady to slow time down.', 3800), 400);
   $('gravity').hidden = !def.flip; $('gravity').classList.remove('up');
   document.documentElement.style.setProperty('--accent', WORLDS[worldOf(world)].accent);
   updateHud();
@@ -141,7 +146,7 @@ function frame(now: number) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (world && running) {
-    acc += dt;
+    acc += save.steady ? dt * STEADY : dt;
     let n = 0;
     while (acc >= 1 / 60 && n < 6) {
       world.step(); acc -= 1 / 60; n++;
@@ -149,7 +154,7 @@ function frame(now: number) {
         rnd.onEvent(e, world);
         if (e.k === 'spark') { audio.sfx('spark', e.x); updateHud(); }
         else if (e.k === 'win') { audio.sfx('win'); wonAt = now; hideHint(); }
-        else if (e.k === 'lose') { audio.sfx('lose'); lostAt = now; hint(world.lostBy === 'thorn' ? 'Popped! Trying again…' : 'Lost it! Trying again…', 1100); }
+        else if (e.k === 'lose') { audio.sfx('lose'); lostAt = now; misses++; hint(world.lostBy === 'thorn' ? 'Popped! Trying again…' : 'Lost it! Trying again…', 1100); }
         else if (e.k === 'warp') { if (world.events.indexOf(e) % 2 === 0) audio.sfx('warp', e.x); }
         else if (e.k !== 'peg' || Math.random() < 0.5) audio.sfx(e.k as audio.Sfx, e.x);
       }
@@ -199,6 +204,7 @@ cv.addEventListener('pointercancel', up);
 window.addEventListener('keydown', e => {
   audio.unlock();
   const k = e.key;
+  if (k === 't' || k === 'T') { $('steady-btn').click(); return; }
   if (!$('end').hidden) {
     if (k === 'Enter' || k === ' ') { e.preventDefault(); $('end-primary').click(); }
     else if (k === 'r' || k === 'R') restart();
@@ -235,9 +241,12 @@ function syncToggles() {
   const p = audio.getPrefs();
   for (const id of ['music-btn', 'music-btn2']) $(id).setAttribute('aria-pressed', String(p.music));
   for (const id of ['sfx-btn', 'sfx-btn2']) $(id).setAttribute('aria-pressed', String(p.sfx));
+  for (const id of ['steady-btn', 'steady-btn2']) $(id).setAttribute('aria-pressed', String(!!save.steady));
+  document.body.classList.toggle('steady', !!save.steady);
 }
 for (const id of ['music-btn', 'music-btn2']) $(id).onclick = () => { audio.unlock(); audio.setMusic(!audio.getPrefs().music); syncToggles(); };
 for (const id of ['sfx-btn', 'sfx-btn2']) $(id).onclick = () => { audio.unlock(); audio.setSfx(!audio.getPrefs().sfx); syncToggles(); audio.sfx('click'); };
+for (const id of ['steady-btn', 'steady-btn2']) $(id).onclick = () => { audio.unlock(); save.steady = !save.steady; persist(); syncToggles(); audio.sfx('click'); };
 syncToggles();
 $('play').onclick = () => { audio.unlock(); audio.sfx('click'); start(firstOpen()); };
 $('levels-btn').onclick = () => { audio.unlock(); audio.sfx('click'); tabWorld = Math.floor(firstOpen() / PER_WORLD); buildLevels(); show('levels'); };

@@ -6,7 +6,7 @@ Rope Cut Puzzle is a physics puzzle game for phone and desktop. A glowing berry 
 
 **Play it:** https://zach-shirley.github.io/rope-cut-puzzle/
 
-**Status:** Finished (v1.2). 40 levels in 5 worlds. Every level has a stored three-spark solution that the test suite replays on the real physics.
+**Status:** Finished (v1.3). 40 levels in 5 worlds. Every level has a stored three-spark solution that the test suite replays on the real physics.
 
 ![Rope Cut Puzzle screenshot](docs/screenshot.png)
 
@@ -23,6 +23,7 @@ Rope Cut Puzzle is a physics puzzle game for phone and desktop. A glowing berry 
 - **Wind streams** push the berry along their arrows. **Warp rings** send it out of their twin ring, and any ropes snap as it passes through.
 - **Lodestones** pull the berry while they are switched on. Tap one (or press `A`, `S`, `D`) to switch it on or off. Close up, a lodestone holds the berry until you let go.
 - The **⇅ Gravity** button in the top bar (`G`) flips which way things fall.
+- **🐢 Steady** (menu or pause screen, or `T`) runs time at 60% so every timing window lasts longer in real time. The physics are unchanged, so sparks and stars still count. After four misses on one level the game suggests it.
 - `R` restarts, `Esc` pauses, and `Enter` goes to the next level from the win screen.
 
 Each mechanic gets its own introduction level with a one-line hint before it is mixed with the others.
@@ -80,13 +81,13 @@ It is a PWA. A generated service worker precaches every built file, so after one
 - **AI play-test:** a Claude (Sonnet) subagent played the live build in Chromium with real mouse, touch and keyboard input: the first-run flow, all 24 levels won with 3 sparks, keyboard-only play, and a 375×740 touch layout. Verdict: ship, with zero console errors. It found the 3-spark timing windows too tight on several levels. Sparks were then moved to where nearby trajectories overlap, the pickup radius was enlarged, and 3-5 and 3-6 were simplified. Other fixes from its report: the hint hides on your first move, the Gravity button sits beside the board on desktop, gravity arrows no longer cover gust pods, and the level grid shows level names.
 - **AI play-test 2 (World 4):** a second subagent played the new Skyloom levels and rechecked mobile. It found that 4-2 needed an exact frame-perfect stagger, that 4-8's perfect run was tight, that the floating Gravity button covered the thorn strip on a phone, and that the world tabs had uneven heights. 4-2 was redesigned as a single-rope swing into the wind (about 10 frames to win with all sparks, repeating every swing). 4-8 got a wider stored line. The Gravity button moved into the top bar, and the tabs now share one height.
 - **AI play-test 3 (World 5):** a Sonnet subagent played Lodestone Deep with real clicks, swipes, taps and keys. It solved 7 of 8 levels by experimenting, and 5-7 with all 3 sparks only after being given the intended line. All 8 stored solutions won with 3 sparks on every try. On a 375 px touch screen, lodestone taps registered reliably, with no sideways scroll. The star and crown counts were correct, and there were zero console errors. From its report: 5-2 and 5-7 got short hints, the duplicate "Levels" button on the final win screen was removed, and the world tabs now share equal widths.
-- **Timing windows** (`scripts/windows.ts`): for each stored solution, how many frames each move can shift and still win with all 3 sparks. Most moves allow 6 to 120 frames. A few late-level moves need about 4 frames (around 70 ms), for example the first cut in 1-8 and 3-8 and the pop in 2-8. Every World 5 move allows at least 11 frames (most 60 to 120). Winning without all sparks is more forgiving.
+- **Timing windows** (`scripts/windows.ts`, and `scripts/windows2.ts` for win-only next to all-sparks): for each stored solution, how many frames each move can shift and still win. Most moves allow 9 to 120 frames. Some need 4 to 6 frames (70 to 100 ms) even just to win, for example the cut in 1-3 and the first cut in 1-4, 1-7 and 3-8. These levels launch the berry on a long flight, so its landing spot moves about 12 px per frame. A wider Mox or a pull near Mox barely changed that (`scripts/forgive.ts` searches goal positions), so v1.3 adds Steady mode instead: at 60% speed a 6-frame window lasts 10 real frames (about 170 ms).
 - **Not tested:** real phones and tablets (only emulated touch and viewport), real players in the target age group, and sound quality on real speakers.
 
 ## Known limitations
 
 - Ropes don't collide with anything. They pass through thorns and glowstones, and only the berry collides.
-- The tests prove each level *can* be beaten with three sparks. On a few late levels a perfect run needs timing within about 4 frames, which may be hard for younger players. Simply feeding Mox is easier.
+- The tests prove each level *can* be beaten with three sparks. Some levels, including early ones like 1-3, need timing within 4 to 6 frames at normal speed. Steady mode makes that 7 to 10 real frames, but it may still be hard for younger players.
 - Not tested on real phones; headless rendering only. Performance on low-end devices is unknown.
 - Progress is saved per browser only. There are no accounts and no cloud sync.
 

@@ -8,6 +8,7 @@ export const WORLDS: WorldDef[] = [
   { name: 'Tidelight Vault', sub: 'Sunken halls full of bubbles and breezes', hue: ['#03121c', '#06303f', '#02060c'], accent: '#3fe0d0' },
   { name: 'Starforge', sub: 'A drifting forge where even gravity bends', hue: ['#0c0418', '#2a0c44', '#04020a'], accent: '#c77dff' },
   { name: 'Skyloom', sub: 'Night winds and warp rings high above the clouds', hue: ['#031110', '#0b302b', '#010605'], accent: '#ffd166' },
+  { name: 'Lodestone Deep', sub: 'Old mines where humming lodestones tug the berry', hue: ['#040a18', '#0d1c3c', '#01030a'], accent: '#6ea8ff' },
 ];
 export const PER_WORLD = 8;
 
@@ -216,5 +217,47 @@ export const LEVELS: LevelDef[] = [
     ropes: [{ x: 100, y: 100, len: 150 }, { x: 260, y: 100, len: 170 }], orb: { x: 180, y: 220 }, bubbles: [{ x: 380, y: 600 }],
     portals: [{ ax: 100, ay: 470, bx: 380, by: 420 }], winds: [{ x: 220, y: 120, w: 220, h: 130, a: 180, f: 0.18 }], goal: { x: 110, y: 160 },
     strips: [{ x1: 40, y1: 720, x2: 440, y2: 720 }], thorns: [{ x: 240, y: 330, r: 22 }], need: ['warp', 'bubble'], sparks: [{ x: 138, y: 313 }, { x: 377, y: 485 }, { x: 384, y: 632 }],
+  },
+  // ---------------- World 5: Lodestone Deep ----------------
+  {
+    id: '5-1', name: 'First Pull', intro: 'Tap the lodestone (or press A) to switch its pull on. Tap again to let go.',
+    ropes: [{ x: 120, y: 110, len: 150 }], orb: { x: 120, y: 260 }, magnets: [{ x: 300, y: 500 }], goal: { x: 300, y: 690 },
+    need: ['mag'], sparks: [{ x: 120, y: 320 }, { x: 124, y: 399 }, { x: 158, y: 516 }],
+  },
+  {
+    id: '5-2', name: 'Swing Pull', intro: 'Pull the berry with the lodestone, let go so it swings, then cut at the top of the swing.',
+    ropes: [{ x: 240, y: 100, len: 200 }], orb: { x: 240, y: 300 }, magnets: [{ x: 80, y: 330 }], goal: { x: 390, y: 690 },
+    strips: [{ x1: 40, y1: 740, x2: 260, y2: 740 }], need: ['mag'], sparks: [{ x: 129, y: 266 }, { x: 298, y: 291 }, { x: 360, y: 335 }],
+  },
+  {
+    id: '5-3', name: 'Hold It',
+    ropes: [{ x: 240, y: 100, len: 150 }], orb: { x: 240, y: 250 }, magnets: [{ x: 360, y: 420 }], goal: { x: 340, y: 700 },
+    thorns: [{ x: 240, y: 470, r: 26 }, { x: 340, y: 580, r: 24, move: { dx: 110, dy: 0, period: 170 } }], need: ['cling', 'unmag'], sparks: [{ x: 269, y: 344 }, { x: 320, y: 428 }, { x: 359, y: 540 }],
+  },
+  {
+    id: '5-4', name: 'Relay',
+    ropes: [{ x: 90, y: 110, len: 130 }], orb: { x: 90, y: 240 }, magnets: [{ x: 200, y: 380 }, { x: 350, y: 540 }], goal: { x: 350, y: 710 },
+    strips: [{ x1: 40, y1: 750, x2: 290, y2: 750 }], need: ['mag', 'unmag'], sparks: [{ x: 172, y: 406 }, { x: 227, y: 462 }, { x: 326, y: 569 }],
+  },
+  {
+    id: '5-5', name: 'Rising Pull',
+    ropes: [{ x: 160, y: 250, len: 150 }], orb: { x: 160, y: 400 }, bubbles: [{ x: 160, y: 560 }], magnets: [{ x: 360, y: 360 }], goal: { x: 350, y: 160 },
+    strips: [{ x1: 40, y1: 60, x2: 300, y2: 60 }], need: ['bubble', 'mag'], sparks: [{ x: 230, y: 381 }, { x: 300, y: 342 }, { x: 360, y: 250 }],
+  },
+  {
+    id: '5-6', name: 'Warp Pull',
+    ropes: [{ x: 100, y: 100, len: 140 }], orb: { x: 100, y: 240 }, portals: [{ ax: 100, ay: 520, bx: 380, by: 200 }], magnets: [{ x: 350, y: 440 }],
+    goal: { x: 330, y: 705 }, thorns: [{ x: 400, y: 690, r: 26 }], need: ['warp', 'mag', 'unmag'], sparks: [{ x: 100, y: 377 }, { x: 376, y: 468 }, { x: 351, y: 540 }],
+  },
+  {
+    id: '5-7', name: 'Pull and Puff', intro: 'Switch the lodestone on first. Then puff the berry toward it and cut while it swings.',
+    ropes: [{ x: 380, y: 100, len: 150 }], orb: { x: 380, y: 250 }, puffs: [{ x: 445, y: 250, a: 180 }], magnets: [{ x: 140, y: 470 }], goal: { x: 110, y: 700 },
+    strips: [{ x1: 175, y1: 745, x2: 440, y2: 745 }], need: ['mag', 'puff'], sparks: [{ x: 278, y: 216 }, { x: 208, y: 327 }, { x: 141, y: 600 }],
+  },
+  {
+    id: '5-8', name: 'Lodestone Crown',
+    ropes: [{ x: 240, y: 100, len: 170 }], orb: { x: 240, y: 270 }, magnets: [{ x: 80, y: 310 }, { x: 400, y: 310 }],
+    strips: [{ x1: 40, y1: 760, x2: 440, y2: 760 }], goal: { x: 420, y: 170 },
+    need: ['mag', 'unmag'], sparks: [{ x: 169, y: 254 }, { x: 307, y: 256 }, { x: 366, y: 214 }],
   },
 ];

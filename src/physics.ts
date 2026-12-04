@@ -17,12 +17,14 @@ export interface ThornDef { x: number; y: number; r: number; move?: Move }
 export interface StripDef { x1: number; y1: number; x2: number; y2: number }
 export interface WindDef { x: number; y: number; w: number; h: number; a: number; f: number } // rect (x,y = top-left), blows toward angle a (deg) with strength f
 export interface PortalDef { ax: number; ay: number; bx: number; by: number } // two-way warp pair
+export interface MagnetDef { x: number; y: number; on?: boolean } // lodestone: tap to switch its pull on or off
 
 export type Action =
   | { t: number; k: 'cut'; i: number }
   | { t: number; k: 'puff'; i: number }
   | { t: number; k: 'pop' }
-  | { t: number; k: 'flip' };
+  | { t: number; k: 'flip' }
+  | { t: number; k: 'mag'; i: number };
 
 export interface LevelDef {
   id: string;
@@ -41,6 +43,7 @@ export interface LevelDef {
   strips?: StripDef[];
   winds?: WindDef[];
   portals?: PortalDef[];
+  magnets?: MagnetDef[];
   flip?: boolean;
   need?: EvKind[]; // events the intended solution must use (checked by the solver and tests)
 }
@@ -51,6 +54,9 @@ export const BUBBLE_R = 30;
 export const GOAL_R = 34;
 export const SPARK_R = 26; // generous pickup radius (the star drawn is smaller) so 3-spark runs don't need frame-perfect timing
 export const PUFF_RANGE = 330;
+export const MAG_R = 20;       // solid body of a lodestone
+export const MAG_RANGE = 230;  // reach of its pull
+const MAG_F = 0.7;
 const G = 0.32;
 const MAX_V = 26;
 
@@ -66,7 +72,7 @@ export interface Rope {
   brk: number;                  // visual link that was cut (-1 = intact)
   seg: number;
 }
-export type EvKind = 'cut' | 'spark' | 'win' | 'lose' | 'puff' | 'pop' | 'bubble' | 'snag' | 'bounce' | 'flip' | 'peg' | 'wind' | 'warp';
+export type EvKind = 'cut' | 'spark' | 'win' | 'lose' | 'puff' | 'pop' | 'bubble' | 'snag' | 'bounce' | 'flip' | 'peg' | 'wind' | 'warp' | 'mag' | 'unmag' | 'cling';
 export const PORTAL_R = 26;
 export interface Ev { k: EvKind; x: number; y: number; i?: number }
 
@@ -92,6 +98,9 @@ export class World {
   puffT: number[];
   inWind = -1;
   warpCool = 0;
+  magOn: boolean[];
+  magT: number[];
+  cling = false;
 
   constructor(def: LevelDef, visual = false) {
     this.def = def;
@@ -103,6 +112,8 @@ export class World {
     this.sparks = def.sparks.map(s => ({ ...s, got: false }));
     this.thorns = (def.thorns ?? []).map(t => ({ x: t.x, y: t.y, r: t.r }));
     this.puffT = (def.puffs ?? []).map(() => -99);
+    this.magOn = (def.magnets ?? []).map(m => !!m.on);
+    this.magT = (def.magnets ?? []).map(() => -99);
     this.updateMovers();
     if (visual) for (let i = 0; i < 90; i++) this.stepChains(true);
   }
@@ -159,9 +170,16 @@ export class World {
     this.gdir = -this.gdir;
     this.events.push({ k: 'flip', x: this.orb.x, y: this.orb.y });
   }
+  mag(i: number) {
+    const m = this.def.magnets?.[i];
+    if (!m || this.state !== 'play') return;
+    this.magOn[i] = !this.magOn[i]; this.magT[i] = this.t;
+    this.events.push({ k: this.magOn[i] ? 'mag' : 'unmag', x: m.x, y: m.y, i });
+  }
   apply(a: Action) {
     if (a.k === 'cut') this.cutRope(a.i);
     else if (a.k === 'puff') this.puff(a.i);
+    else if (a.k === 'mag') this.mag(a.i);
     else if (a.k === 'pop') this.pop();
     else this.flip();
   }
@@ -170,6 +188,8 @@ export class World {
   tap(x: number, y: number) {
     const puffs = this.def.puffs ?? [];
     for (let i = 0; i < puffs.length; i++) if (Math.hypot(puffs[i].x - x, puffs[i].y - y) < 40) { this.puff(i); return true; }
+    const mags = this.def.magnets ?? [];
+    for (let i = 0; i < mags.length; i++) if (Math.hypot(mags[i].x - x, mags[i].y - y) < 42) { this.mag(i); return true; }
     if (this.bubble && Math.hypot(this.orb.x - x, this.orb.y - y) < BUBBLE_R + 22) return this.pop();
     for (const b of this.bubbles) if (b.alive && Math.hypot(b.x - x, b.y - y) < BUBBLE_R + 10) {
       b.alive = false; this.events.push({ k: 'pop', x: b.x, y: b.y }); return true;
@@ -221,6 +241,7 @@ export class World {
     if (sp > MAX_V) { vx *= MAX_V / sp; vy *= MAX_V / sp; }
     o.px = o.x; o.py = o.y;
     o.x += vx; o.y += vy + (this.bubble ? -0.13 : G) * this.gdir;
+    this.magnets();
     // ropes: hard max-length constraints
     for (let it = 0; it < 8; it++) {
       for (const r of this.ropes) {
@@ -254,6 +275,18 @@ export class World {
       }
     }
     this.pegTouch = touching;
+    let clung = false;
+    (this.def.magnets ?? []).forEach((m, i) => {
+      const dx = o.x - m.x, dy = o.y - m.y, d = Math.hypot(dx, dy), min = ORB_R + MAG_R;
+      if (d >= min + (this.magOn[i] ? 3 : 0) || d <= 0) return;
+      const nx = dx / d, ny = dy / d;
+      if (d < min) { o.x = m.x + nx * min; o.y = m.y + ny * min; }
+      const vx = o.x - o.px, vy = o.y - o.py, vn = vx * nx + vy * ny;
+      if (vn < 0) { o.px += vn * nx * (this.magOn[i] ? 1 : 1.5); o.py += vn * ny * (this.magOn[i] ? 1 : 1.5); }
+      if (this.magOn[i]) clung = true;
+    });
+    if (clung && !this.cling) this.events.push({ k: 'cling', x: o.x, y: o.y });
+    this.cling = clung;
     for (const dr of this.def.drums ?? []) {
       const nx = Math.cos(rad(dr.a)), ny = Math.sin(rad(dr.a));
       const tx = -ny, ty = nx;
@@ -267,6 +300,23 @@ export class World {
       o.px = o.x - (tx * vt + nx * out); o.py = o.y - (ty * vt + ny * out);
       this.events.push({ k: 'bounce', x: o.x, y: o.y });
     }
+  }
+
+  // switched-on lodestones pull the berry toward them; close in, they hold it (it clings)
+  magnets() {
+    const o = this.orb;
+    (this.def.magnets ?? []).forEach((m, i) => {
+      if (!this.magOn[i]) return;
+      const dx = m.x - o.x, dy = m.y - o.y, d = Math.hypot(dx, dy);
+      if (d > MAG_RANGE || d < 1) return;
+      const k = 1 - d / MAG_RANGE;
+      const a = MAG_F * (0.4 + 0.9 * k) * (this.bubble ? 1.3 : 1);
+      o.x += dx / d * a; o.y += dy / d * a;
+      // the field also drags on the berry a little, so it can be caught instead of flung past
+      const drag = 0.035 * k;
+      o.px += (o.x - o.px) * drag; o.py += (o.y - o.py) * drag;
+      if (d < MAG_R + ORB_R + 8) { o.px += (o.x - o.px) * 0.25; o.py += (o.y - o.py) * 0.25; } // grip
+    });
   }
 
   winds() {

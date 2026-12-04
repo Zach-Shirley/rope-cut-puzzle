@@ -47,6 +47,7 @@ for (const [id, given] of jobs) {
   for (const b of d.bubbles ?? []) o.push(`<circle cx="${b.x}" cy="${b.y}" r="30" fill="none" stroke="#6ef"/>`);
   for (const p of d.puffs ?? []) o.push(`<circle cx="${p.x}" cy="${p.y}" r="16" fill="#3cc"/><line x1="${p.x}" y1="${p.y}" x2="${p.x + Math.cos(p.a * Math.PI / 180) * 60}" y2="${p.y + Math.sin(p.a * Math.PI / 180) * 60}" stroke="#3cc" stroke-width="3"/>`);
   for (const dr of d.drums ?? []) { const a = dr.a * Math.PI / 180, tx = -Math.sin(a), ty = Math.cos(a); o.push(`<line x1="${dr.x - tx * dr.w}" y1="${dr.y - ty * dr.w}" x2="${dr.x + tx * dr.w}" y2="${dr.y + ty * dr.w}" stroke="#ff0" stroke-width="6"/>`); }
+  for (const m of d.magnets ?? []) o.push(`<circle cx="${m.x}" cy="${m.y}" r="230" fill="none" stroke="#48f" stroke-dasharray="2 8"/><circle cx="${m.x}" cy="${m.y}" r="20" fill="#48f"/>`);
   for (const s of d.sparks) o.push(`<circle cx="${s.x}" cy="${s.y}" r="16" fill="none" stroke="#fd4" stroke-width="2"/>`);
   o.push(`<circle cx="${d.goal.x}" cy="${d.goal.y}" r="34" fill="#4f8" opacity="0.4"/>`);
   o.push(`<circle cx="${d.orb.x}" cy="${d.orb.y}" r="18" fill="#f84"/>`);

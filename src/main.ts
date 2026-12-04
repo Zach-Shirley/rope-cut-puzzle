@@ -22,6 +22,8 @@ let hintTimer = 0;
 const isDone = (i: number) => save.best[LEVELS[i].id] !== undefined;
 const unlocked = (i: number) => i === 0 || isDone(i - 1);
 const totalSparks = () => Object.values(save.best).reduce((a, b) => a + b, 0);
+const worldSparks = (wi: number) => LEVELS.slice(wi * PER_WORLD, wi * PER_WORLD + PER_WORLD).reduce((a, l) => a + (save.best[l.id] ?? 0), 0);
+const crowns = () => WORLDS.filter((_, wi) => worldSparks(wi) === PER_WORLD * 3).length;
 const firstOpen = () => { const i = LEVELS.findIndex((_, k) => !isDone(k)); return i < 0 ? 0 : i; };
 
 // ---------------- screens ----------------
@@ -29,19 +31,22 @@ const screens = ['menu', 'levels', 'how', 'paused', 'end'];
 function show(id: string | null) {
   for (const s of screens) $(s).hidden = s !== id;
   $('hud').hidden = !world || id === 'menu' || id === 'levels' || id === 'how';
-  if (id === 'menu') { $('stars-total').textContent = `★ ${totalSparks()}/${LEVELS.length * 3}`; $('play').textContent = Object.keys(save.best).length ? 'Continue' : 'Play'; }
+  audio.muffle(id !== null && id !== 'end');
+  if (id === 'menu') { const c = crowns(); $('stars-total').textContent = `★ ${totalSparks()}/${LEVELS.length * 3}` + (c ? ` · ♛ ${c}` : ''); $('play').textContent = Object.keys(save.best).length ? 'Continue' : 'Play'; }
 }
 
 function buildLevels() {
   const tabs = $('world-tabs'); tabs.innerHTML = '';
   WORLDS.forEach((wd, wi) => {
     const first = wi * PER_WORLD;
-    const got = LEVELS.slice(first, first + PER_WORLD).reduce((a, l) => a + (save.best[l.id] ?? 0), 0);
+    const got = worldSparks(wi);
     const b = document.createElement('button');
     b.className = 'tab' + (unlocked(first) ? '' : ' locked'); b.type = 'button';
     b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(wi === tabWorld));
     b.style.setProperty('--wacc', wd.accent);
-    b.innerHTML = `${wd.name}<small>${unlocked(first) ? `★ ${got}/${PER_WORLD * 3}` : '🔒 Locked'}</small>`;
+    const crown = got === PER_WORLD * 3;
+    b.innerHTML = `${wd.name}<small${crown ? ' class="crown"' : ''}>${unlocked(first) ? (crown ? '♛ Crowned' : `★ ${got}/${PER_WORLD * 3}`) : '🔒 Locked'}</small>`;
+    b.title = crown ? `${wd.name}: every spark collected` : `${wd.name}: collect all ${PER_WORLD * 3} sparks to earn its crown`;
     b.onclick = () => { tabWorld = wi; audio.sfx('click'); buildLevels(); };
     tabs.appendChild(b);
   });
@@ -104,7 +109,9 @@ function finishWin() {
   if (!world) return;
   const n = world.collected, id = world.def.id;
   const prev = save.best[id];
+  const wi = Math.floor(levelIdx / PER_WORLD), hadCrown = worldSparks(wi) === PER_WORLD * 3;
   save.best[id] = Math.max(prev ?? 0, n); persist();
+  const newCrown = !hadCrown && worldSparks(wi) === PER_WORLD * 3;
   const lastLevel = levelIdx === LEVELS.length - 1;
   const endOfWorld = (levelIdx + 1) % PER_WORLD === 0;
   $('end-title').textContent = n === 3 ? 'Perfect snack!' : n === 2 ? 'Yum!' : n === 1 ? 'Nom!' : 'Fed, at least!';
@@ -113,8 +120,10 @@ function finishWin() {
   if (prev !== undefined && n > prev) text += ' New best!';
   if (lastLevel) text = `You finished every world! Total sparks: ${totalSparks()}/${LEVELS.length * 3}.`;
   else if (endOfWorld) text += ` ${WORLDS[Math.floor((levelIdx + 1) / PER_WORLD)].name} is open!`;
+  if (newCrown) { text += ` ♛ You earned the ${WORLDS[wi].name} crown!`; setTimeout(() => audio.sfx('crown'), 900); }
   $('end-text').textContent = text;
   $('end-primary').textContent = lastLevel ? 'Levels' : 'Next level';
+  $('end-levels').hidden = lastLevel;
   for (let s = 0; s < n; s++) setTimeout(() => audio.sfx('star'), 200 + s * 180);
   show('end');
   setTimeout(() => $('end-primary').focus({ preventScroll: true }), 50);
@@ -138,11 +147,11 @@ function frame(now: number) {
       world.step(); acc -= 1 / 60; n++;
       for (const e of world.events) {
         rnd.onEvent(e, world);
-        if (e.k === 'spark') { audio.sfx('spark'); updateHud(); }
+        if (e.k === 'spark') { audio.sfx('spark', e.x); updateHud(); }
         else if (e.k === 'win') { audio.sfx('win'); wonAt = now; hideHint(); }
         else if (e.k === 'lose') { audio.sfx('lose'); lostAt = now; hint(world.lostBy === 'thorn' ? 'Popped! Trying again…' : 'Lost it! Trying again…', 1100); }
-        else if (e.k === 'warp') { if (world.events.indexOf(e) % 2 === 0) audio.sfx('warp'); }
-        else if (e.k !== 'peg' || Math.random() < 0.5) audio.sfx(e.k as audio.Sfx);
+        else if (e.k === 'warp') { if (world.events.indexOf(e) % 2 === 0) audio.sfx('warp', e.x); }
+        else if (e.k !== 'peg' || Math.random() < 0.5) audio.sfx(e.k as audio.Sfx, e.x);
       }
       world.events = [];
     }
@@ -206,6 +215,9 @@ window.addEventListener('keydown', e => {
   else if (k === 'z' || k === 'Z') world.puff(0);
   else if (k === 'x' || k === 'X') world.puff(1);
   else if (k === 'c' || k === 'C') world.puff(2);
+  else if (k === 'a' || k === 'A') world.mag(0);
+  else if (k === 's' || k === 'S') world.mag(1);
+  else if (k === 'd' || k === 'D') world.mag(2);
   else if (k === 'g' || k === 'G') flip();
   else if (k === 'r' || k === 'R') restart();
   else if (k === 'Escape' || k === 'p' || k === 'P') pause();

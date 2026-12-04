@@ -1,5 +1,5 @@
 // Canvas renderer. Everything is drawn in code: no image files.
-import { World, W, H, ORB_R, BUBBLE_R, PUFF_RANGE, PORTAL_R, type Ev, type WindDef } from './physics';
+import { World, W, H, ORB_R, BUBBLE_R, PUFF_RANGE, PORTAL_R, MAG_R, MAG_RANGE, type Ev, type WindDef } from './physics';
 import { WORLDS } from './levels';
 
 interface Particle { x: number; y: number; vx: number; vy: number; life: number; max: number; r: number; c: string; g?: number }
@@ -76,6 +76,9 @@ export class Renderer {
       case 'flip': this.burst(w.orb.x, w.orb.y, acc, 16, 4, 2.5); break;
       case 'peg': this.burst(e.x, e.y, acc, 6, 2, 2); break;
       case 'warp': this.burst(e.x, e.y, PORTAL_COLORS[(e.i ?? 0) % PORTAL_COLORS.length], 20, 4, 2.5); break;
+      case 'mag': this.burst(e.x, e.y, '#7ab8ff', 18, 4, 2.5); break;
+      case 'unmag': this.burst(e.x, e.y, 'rgba(200,215,235,0.7)', 8, 2, 2); break;
+      case 'cling': this.burst(e.x, e.y, '#bcdcff', 10, 3, 2); break;
       case 'wind': this.burst(e.x, e.y, 'rgba(230,255,250,0.6)', 8, 2, 2); break;
     }
   }
@@ -105,6 +108,7 @@ export class Renderer {
     (d.strips ?? []).forEach(s => this.strip(s.x1, s.y1, s.x2, s.y2));
     (d.snags ?? []).forEach((s, i) => this.snag(s.x, s.y, s.r, w.snagUsed[i], i, wd.accent));
     (d.pegs ?? []).forEach(p => this.peg(p.x, p.y, p.r, wd.accent));
+    (d.magnets ?? []).forEach((m, i) => this.magnet(w, m.x, m.y, i));
     (d.drums ?? []).forEach((dr, i) => this.drum(dr.x, dr.y, dr.a, dr.w, i, wd.accent));
     w.thorns.forEach(t => this.thorn(t.x, t.y, t.r));
     this.mox(w, wd.accent);
@@ -339,6 +343,50 @@ export class Renderer {
       cx.strokeStyle = acc; cx.lineWidth = 2.5; cx.stroke();
       cx.restore();
     }
+  }
+
+  magnet(w: World, x: number, y: number, i: number) {
+    const cx = this.cx, on = w.magOn[i], f = this.frame, age = w.t - w.magT[i];
+    const C = '#7ab8ff';
+    cx.save();
+    roundRect(cx, 4, 4, W - 8, H - 8, 34); cx.clip(); // keep the field on the board
+    if (on) {
+      // field: soft disc plus rings that flow inward
+      cx.globalCompositeOperation = 'lighter';
+      const g = cx.createRadialGradient(x, y, MAG_R, x, y, MAG_RANGE);
+      g.addColorStop(0, 'rgba(122,184,255,0.16)'); g.addColorStop(1, 'rgba(122,184,255,0)');
+      cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, MAG_RANGE, 0, 7); cx.fill();
+      for (let k = 0; k < 3; k++) {
+        const ph = ((f / 70 + k / 3) % 1), r = MAG_RANGE * (1 - ph) + MAG_R * ph;
+        cx.strokeStyle = `rgba(150,200,255,${0.32 * ph * (1 - ph) * 4 * 0.6})`; cx.lineWidth = 2;
+        cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.stroke();
+      }
+      const o = w.orb, d = Math.hypot(o.x - x, o.y - y);
+      if (d < MAG_RANGE && w.state === 'play') {
+        cx.strokeStyle = `rgba(150,200,255,${0.5 * (1 - d / MAG_RANGE)})`; cx.lineWidth = 3; cx.setLineDash([4, 8]); cx.lineDashOffset = f;
+        cx.beginPath(); cx.moveTo(x, y); cx.lineTo(o.x, o.y); cx.stroke(); cx.setLineDash([]);
+      }
+      cx.globalCompositeOperation = 'source-over';
+    } else {
+      cx.strokeStyle = 'rgba(160,190,230,0.14)'; cx.lineWidth = 1.5; cx.setLineDash([3, 9]);
+      cx.beginPath(); cx.arc(x, y, MAG_RANGE, 0, 7); cx.stroke(); cx.setLineDash([]);
+    }
+    // body: dark steel puck with a glowing core
+    const kick = age < 10 ? Math.sin((age / 10) * Math.PI) * 3 : 0;
+    cx.shadowColor = on ? C : 'rgba(0,0,0,0)'; cx.shadowBlur = on ? 26 : 0;
+    const b = cx.createRadialGradient(x - 7, y - 8, 2, x, y, MAG_R + 6 + kick);
+    b.addColorStop(0, '#5d6b80'); b.addColorStop(1, '#10151f');
+    cx.fillStyle = b; cx.beginPath(); cx.arc(x, y, MAG_R + 6 + kick, 0, 7); cx.fill();
+    cx.shadowBlur = 0;
+    cx.strokeStyle = on ? hexA(C, 0.9) : 'rgba(170,190,220,0.35)'; cx.lineWidth = 2; cx.stroke();
+    // horseshoe glyph
+    cx.lineCap = 'round'; cx.lineWidth = 5;
+    cx.strokeStyle = on ? '#e8f3ff' : '#6d7c92';
+    cx.beginPath(); cx.arc(x, y - 1, 8, 0, Math.PI, false); cx.moveTo(x - 8, y - 1); cx.lineTo(x - 8, y - 10); cx.moveTo(x + 8, y - 1); cx.lineTo(x + 8, y - 10); cx.stroke();
+    cx.lineWidth = 5; cx.strokeStyle = on ? '#ff6a7a' : '#5a4650';
+    cx.beginPath(); cx.moveTo(x - 8, y - 8); cx.lineTo(x - 8, y - 11); cx.moveTo(x + 8, y - 8); cx.lineTo(x + 8, y - 11); cx.stroke();
+    cx.restore();
+    if (this.showKeys && i < 3) this.keyTag(x - 26, y - 30, 'ASD'[i]);
   }
 
   peg(x: number, y: number, r: number, acc: string) {

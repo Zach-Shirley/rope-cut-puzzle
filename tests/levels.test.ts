@@ -6,8 +6,8 @@ import sols from '../src/solutions.json';
 const S = sols as Record<string, Action[]>;
 
 describe('level set', () => {
-  it('has 4 worlds of 8 levels with unique ids and 3 sparks each', () => {
-    expect(WORLDS.length).toBe(4);
+  it('has 5 worlds of 8 levels with unique ids and 3 sparks each', () => {
+    expect(WORLDS.length).toBe(5);
     expect(LEVELS.length).toBe(WORLDS.length * PER_WORLD);
     expect(new Set(LEVELS.map(l => l.id)).size).toBe(LEVELS.length);
     for (const l of LEVELS) expect(l.sparks.length).toBe(3);
@@ -57,5 +57,17 @@ describe('physics', () => {
     w.cutRope(0); w.cutRope(1);
     for (let i = 0; i < 400 && w.state === 'play'; i++) w.step();
     expect(w.state).toBe('lost');
+  });
+  it('a switched-on lodestone holds the berry, and letting go drops it', () => {
+    const l = LEVELS.find(x => x.id === '5-3')!;
+    const w = new World(l);
+    w.mag(0); w.cutRope(0);
+    for (let i = 0; i < 200; i++) w.step();
+    const held = { x: w.orb.x, y: w.orb.y };
+    expect(w.state).toBe('play');
+    expect(Math.hypot(held.x - 360, held.y - 420)).toBeLessThan(50);
+    w.mag(0);
+    for (let i = 0; i < 20; i++) w.step();
+    expect(w.orb.y).toBeGreaterThan(held.y + 10);
   });
 });

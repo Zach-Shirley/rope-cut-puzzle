@@ -23,6 +23,7 @@ function actionSet(d: LevelDef): Omit<Action, 't'>[] {
   const nr = (d.ropes?.length ?? 0) + (d.snags?.length ?? 0);
   for (let i = 0; i < nr; i++) out.push({ k: 'cut', i });
   (d.puffs ?? []).forEach((_, i) => out.push({ k: 'puff', i }));
+  (d.magnets ?? []).forEach((_, i) => out.push({ k: 'mag', i }));
   if (d.bubbles?.length) out.push({ k: 'pop' });
   if (d.flip) out.push({ k: 'flip' });
   return out;

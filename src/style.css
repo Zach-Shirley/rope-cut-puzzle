@@ -98,7 +98,7 @@ canvas { display: block; position: fixed; inset: 0; cursor: crosshair; }
 .how b { color: var(--ink); }
 kbd { font: 600 12px/1 inherit; font-family: inherit; padding: 2px 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.1); border: 1px solid var(--line); color: var(--ink); }
 
-.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
 .tab {
   border-radius: 18px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); color: var(--ink); padding: 10px 6px;
   font: 600 14px/1.2 inherit; font-family: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 4px; align-items: center; justify-content: center;
@@ -107,6 +107,7 @@ kbd { font: 600 12px/1 inherit; font-family: inherit; padding: 2px 6px; border-r
 .tab small { color: var(--dim); font-weight: 500; font-size: 12px; }
 .tab[aria-selected='true'] { border-color: var(--wacc, var(--accent)); box-shadow: 0 0 18px color-mix(in srgb, var(--wacc, var(--accent)) 35%, transparent); background: rgba(255, 255, 255, 0.08); }
 .tab.locked { opacity: 0.5; }
+.tab small.crown { color: #ffd36a; text-shadow: 0 0 10px rgba(255, 200, 80, 0.6); }
 .level-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .lv {
   aspect-ratio: 1; border-radius: 20px; border: 1px solid var(--line); background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
@@ -138,4 +139,8 @@ kbd { font: 600 12px/1 inherit; font-family: inherit; padding: 2px 6px; border-r
   .pill.sparks { padding: 0 8px; gap: 3px; }
   .spk { width: 15px; height: 15px; }
   .level-grid { gap: 8px; }
+}
+@media (max-width: 460px) {
+  .tab { font-size: 12px; padding: 8px 3px; border-radius: 14px; }
+  .tab small { font-size: 10.5px; }
 }

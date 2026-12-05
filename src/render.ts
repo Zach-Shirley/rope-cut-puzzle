@@ -11,6 +11,8 @@ export class Renderer {
   scale = 1; ox = 0; oy = 0; dpr = 1; vw = 0; vh = 0;
   parts: Particle[] = [];
   trail: Trail[] = [];
+  path: { x: number; y: number }[] = [];   // berry path of the current try
+  ghost: { x: number; y: number }[] = [];  // berry path of the last missed try, drawn faintly
   shake = 0;
   frame = 0;
   showKeys = false;
@@ -110,6 +112,7 @@ export class Renderer {
     (d.pegs ?? []).forEach(p => this.peg(p.x, p.y, p.r, wd.accent));
     (d.magnets ?? []).forEach((m, i) => this.magnet(w, m.x, m.y, i));
     (d.drums ?? []).forEach((dr, i) => this.drum(dr.x, dr.y, dr.a, dr.w, i, wd.accent));
+    this.drawGhost();
     w.thorns.forEach(t => this.thorn(t.x, t.y, t.r));
     this.mox(w, wd.accent);
     w.sparks.forEach((s, i) => { if (!s.got) this.spark(s.x, s.y, i); });
@@ -537,6 +540,25 @@ export class Renderer {
       cx.beginPath(); cx.arc(p.x, p.y, p.r * (0.5 + a * 0.5), 0, 7); cx.fill();
       return p.life > 0;
     });
+    cx.restore();
+  }
+
+  // faint dotted line of the previous miss, ending in a small cross where it was lost
+  drawGhost() {
+    const g = this.ghost; if (g.length < 2) return;
+    const cx = this.cx;
+    cx.save(); cx.lineCap = 'round'; cx.lineJoin = 'round';
+    cx.setLineDash([2, 7]); cx.lineWidth = 3; cx.strokeStyle = 'rgba(255,255,255,0.22)';
+    cx.beginPath(); cx.moveTo(g[0].x, g[0].y);
+    for (let i = 1; i < g.length; i++) {
+      if (Math.hypot(g[i].x - g[i - 1].x, g[i].y - g[i - 1].y) > 60) cx.moveTo(g[i].x, g[i].y); else cx.lineTo(g[i].x, g[i].y);
+    }
+    cx.stroke(); cx.setLineDash([]);
+    const e = g[g.length - 1];
+    if (e.x > 0 && e.x < W && e.y > 0 && e.y < H) {
+      cx.strokeStyle = 'rgba(255,140,140,0.5)'; cx.lineWidth = 2.5;
+      cx.beginPath(); cx.moveTo(e.x - 7, e.y - 7); cx.lineTo(e.x + 7, e.y + 7); cx.moveTo(e.x + 7, e.y - 7); cx.lineTo(e.x - 7, e.y + 7); cx.stroke();
+    }
     cx.restore();
   }
 

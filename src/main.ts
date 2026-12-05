@@ -90,6 +90,9 @@ function updateHud() {
 
 // ---------------- game flow ----------------
 function start(i: number) {
+  // keep the last miss on this level as a ghost path; a new level starts clean
+  rnd.ghost = i === missIdx && lostAt > 0 ? rnd.path : i === missIdx ? rnd.ghost : [];
+  rnd.path = [];
   if (i !== missIdx) { misses = 0; missIdx = i; }
   levelIdx = i;
   const def: LevelDef = LEVELS[i];
@@ -150,11 +153,12 @@ function frame(now: number) {
     let n = 0;
     while (acc >= 1 / 60 && n < 6) {
       world.step(); acc -= 1 / 60; n++;
+      if (world.t % 2 === 0 && rnd.path.length < 700) rnd.path.push({ x: world.orb.x, y: world.orb.y });
       for (const e of world.events) {
         rnd.onEvent(e, world);
         if (e.k === 'spark') { audio.sfx('spark', e.x); updateHud(); }
-        else if (e.k === 'win') { audio.sfx('win'); wonAt = now; hideHint(); }
-        else if (e.k === 'lose') { audio.sfx('lose'); lostAt = now; misses++; hint(world.lostBy === 'thorn' ? 'Popped! Trying again…' : 'Lost it! Trying again…', 1100); }
+        else if (e.k === 'win') { audio.sfx('win'); wonAt = now; hideHint(); rnd.ghost = []; }
+        else if (e.k === 'lose') { audio.sfx('lose'); lostAt = now; misses++; const g = world.def.goal, near = rnd.path.some(p => Math.hypot(p.x - g.x, p.y - g.y) < 85); hint(near ? 'So close! Trying again…' : world.lostBy === 'thorn' ? 'Popped! Trying again…' : 'Lost it! Trying again…', 1100); }
         else if (e.k === 'warp') { if (world.events.indexOf(e) % 2 === 0) audio.sfx('warp', e.x); }
         else if (e.k !== 'peg' || Math.random() < 0.5) audio.sfx(e.k as audio.Sfx, e.x);
       }
@@ -272,6 +276,6 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 
 // test hook
 (window as unknown as Record<string, unknown>).__snip = {
-  get world() { return world; }, start, levels: LEVELS, save,
+  get world() { return world; }, start, levels: LEVELS, save, rnd,
   get running() { return running; },
 };

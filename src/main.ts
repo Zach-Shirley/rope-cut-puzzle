@@ -6,7 +6,7 @@ import * as audio from './audio';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const SAVE = 'rope-cut-puzzle.v1';
-interface Save { best: Record<string, number>; steady?: boolean }
+interface Save { best: Record<string, number>; times?: Record<string, number>; steady?: boolean }
 // Steady mode runs the same physics at this fraction of real time: every timing window lasts longer
 const STEADY = 0.6;
 const save: Save = (() => { try { return { best: {}, ...JSON.parse(localStorage.getItem(SAVE) || '{}') }; } catch { return { best: {} }; } })();
@@ -16,7 +16,7 @@ const rnd = new Renderer($<HTMLCanvasElement>('scene'));
 let world: World | null = null;
 let levelIdx = 0;
 let running = false;
-let lostAt = -1, wonAt = -1;
+let lostAt = -1, wonAt = -1, winTime = 0;
 let acc = 0, last = performance.now();
 let tabWorld = 0;
 let hintTimer = 0;
@@ -63,8 +63,8 @@ function buildLevels() {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'lv' + (i === next && !isDone(i) ? ' next' : '');
     if (unlocked(i)) {
-      const n = save.best[l.id] ?? 0;
-      b.innerHTML = `${k + 1}<small class="nm">${l.name}</small><span class="st">${[0, 1, 2].map(s => `<i class="spk${s < n ? ' on' : ''}"></i>`).join('')}</span>`;
+      const n = save.best[l.id] ?? 0, t = save.times?.[l.id];
+      b.innerHTML = `${k + 1}<small class="nm">${l.name}</small><span class="st">${[0, 1, 2].map(s => `<i class="spk${s < n ? ' on' : ''}"></i>`).join('')}</span>${t === undefined ? '' : `<small class="tm">${t.toFixed(1)} s</small>`}`;
       b.title = l.name;
       b.onclick = () => { audio.sfx('click'); start(i); };
     } else {
@@ -118,6 +118,9 @@ function finishWin() {
   const n = world.collected, id = world.def.id;
   const prev = save.best[id];
   const wi = Math.floor(levelIdx / PER_WORLD), hadCrown = worldSparks(wi) === PER_WORLD * 3;
+  const prevTime = save.times?.[id];
+  const newBestTime = prevTime !== undefined && winTime < prevTime;
+  if (prevTime === undefined || winTime < prevTime) (save.times ??= {})[id] = winTime;
   save.best[id] = Math.max(prev ?? 0, n); persist();
   const newCrown = !hadCrown && worldSparks(wi) === PER_WORLD * 3;
   const lastLevel = levelIdx === LEVELS.length - 1;
@@ -129,6 +132,7 @@ function finishWin() {
   if (lastLevel) text = `You finished every world! Total sparks: ${totalSparks()}/${LEVELS.length * 3}.`;
   else if (endOfWorld) text += ` ${WORLDS[Math.floor((levelIdx + 1) / PER_WORLD)].name} is open!`;
   if (newCrown) { text += ` ♛ You earned the ${WORLDS[wi].name} crown!`; setTimeout(() => audio.sfx('crown'), 900); }
+  text += ` Time ${winTime.toFixed(1)} s` + (newBestTime ? ' (new best!)' : prevTime === undefined ? '' : ` (best ${prevTime.toFixed(1)} s)`) + '.';
   $('end-text').textContent = text;
   $('end-primary').textContent = lastLevel ? 'Levels' : 'Next level';
   $('end-levels').hidden = lastLevel;
@@ -157,7 +161,7 @@ function frame(now: number) {
       for (const e of world.events) {
         rnd.onEvent(e, world);
         if (e.k === 'spark') { audio.sfx('spark', e.x); updateHud(); }
-        else if (e.k === 'win') { audio.sfx('win'); wonAt = now; hideHint(); rnd.ghost = []; }
+        else if (e.k === 'win') { audio.sfx('win'); wonAt = now; winTime = world.t / 60; hideHint(); rnd.ghost = []; }
         else if (e.k === 'lose') { audio.sfx('lose'); lostAt = now; misses++; const g = world.def.goal, near = rnd.path.some(p => Math.hypot(p.x - g.x, p.y - g.y) < 85); hint(near ? 'So close! Trying again…' : world.lostBy === 'thorn' ? 'Popped! Trying again…' : 'Lost it! Trying again…', 1100); }
         else if (e.k === 'warp') { if (world.events.indexOf(e) % 2 === 0) audio.sfx('warp', e.x); }
         else if (e.k !== 'peg' || Math.random() < 0.5) audio.sfx(e.k as audio.Sfx, e.x);

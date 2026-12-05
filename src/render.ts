@@ -18,6 +18,7 @@ export class Renderer {
   showKeys = false;
   moxGlow = 0;
   moxChomp = 0;
+  moxAnt = 0;
   drumHit = new Map<number, number>();
   snagFlash = new Map<number, number>();
   bokeh: { x: number; y: number; r: number; s: number; p: number }[] = [];
@@ -441,7 +442,11 @@ export class Renderer {
     const cx = this.cx, g = w.def.goal, f = this.frame, o = w.orb;
     const flip = w.gdir < 0 && w.def.flip;
     const dist = Math.hypot(o.x - g.x, o.y - g.y);
-    const open = w.state === 'won' ? Math.max(0, 1 - (f - this.moxChomp) / 10) : w.state === 'play' ? Math.max(0, Math.min(1, (200 - dist) / 130)) : 0;
+    const spd = Math.hypot(o.x - o.px, o.y - o.py);
+    const antT = w.state === 'play' && dist < 160 && spd > 0.4 ? Math.min(1, (160 - dist) / 100) : 0;
+    this.moxAnt += (antT - this.moxAnt) * 0.12;
+    const ant = this.moxAnt;
+    const open = w.state === 'won' ? Math.max(0, 1 - (f - this.moxChomp) / 10) : w.state === 'play' ? Math.max(ant, Math.max(0, Math.min(1, (200 - dist) / 130)) * 0.7) : 0;
     const eaten = w.state === 'won';
     this.moxGlow += ((eaten ? 1 : 0) - this.moxGlow) * 0.05;
     const bob = Math.sin(f / 28) * 3;
@@ -453,6 +458,13 @@ export class Renderer {
     // shadow pool / perch
     cx.fillStyle = 'rgba(0,0,0,0.35)'; cx.beginPath(); cx.ellipse(0, 40, 46, 9, 0, 0, 7); cx.fill();
     cx.scale(1 / sq, sq);
+    // anticipation: lean and stretch toward the berry (local space; y mirrored when flipped)
+    if (ant > 0.01) {
+      const dx = (o.x - g.x) / (dist || 1), dy = ((o.y - g.y) / (dist || 1)) * (flip ? -1 : 1);
+      cx.transform(1, 0, dx * 0.12 * ant, 1, 0, 0);
+      cx.translate(dx * 5 * ant, dy * 4 * ant);
+      cx.scale(1 - 0.03 * ant, 1 + 0.06 * ant);
+    }
     // aura
     cx.save(); cx.globalCompositeOperation = 'lighter';
     const au = cx.createRadialGradient(0, 0, 10, 0, 0, 90);
@@ -481,9 +493,10 @@ export class Renderer {
       cx.fillStyle = bl; cx.beginPath(); cx.arc(0, 14, 26, 0, 7); cx.fill();
     }
     // eyes
-    const lookX = Math.max(-1, Math.min(1, (o.x - g.x) / 200)) * 4;
-    const lookY = Math.max(-1, Math.min(1, (o.y - g.y) / 200)) * 4 * (flip ? -1 : 1);
-    const blink = (f % 240) < 7 && !eaten;
+    const lk = Math.min(1, dist / 80) * 4.5, ld = dist || 1;
+    const lookX = ((o.x - g.x) / ld) * lk;
+    const lookY = ((o.y - g.y) / ld) * lk * (flip ? -1 : 1);
+    const blink = ((f % 240) < 7 || (f % 410 > 200 && f % 410 < 205)) && ant < 0.3 && !eaten;
     for (const s of [-1, 1]) {
       const ex = s * 15, ey = -14;
       if (eaten) {

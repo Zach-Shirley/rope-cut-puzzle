@@ -10,7 +10,7 @@ interface Save { best: Record<string, number>; times?: Record<string, number>; s
 // Steady mode runs the same physics at this fraction of real time: every timing window lasts longer
 const STEADY = 0.6;
 const save: Save = (() => { try { return { best: {}, ...JSON.parse(localStorage.getItem(SAVE) || '{}') }; } catch { return { best: {} }; } })();
-const persist = () => localStorage.setItem(SAVE, JSON.stringify(save));
+const persist = () => { try { localStorage.setItem(SAVE, JSON.stringify(save)); } catch { /* storage blocked: play on without saving */ } };
 
 const rnd = new Renderer($<HTMLCanvasElement>('scene'));
 let world: World | null = null;
@@ -108,10 +108,11 @@ function start(i: number) {
   document.documentElement.style.setProperty('--accent', WORLDS[worldOf(world)].accent);
   updateHud();
   show(null);
-  if (def.intro && (save.best[def.id] === undefined)) hint(def.intro, 5200);
+  if (def.intro && save.best[def.id] === undefined && misses === 0) hint(def.intro, 5200);
   else hideHint();
 }
-function restart() { if (world) start(levelIdx); }
+// during the short win animation a restart would throw the win away, so it waits for the win screen
+function restart() { if (world && wonAt < 0) start(levelIdx); }
 
 function finishWin() {
   if (!world) return;
@@ -132,7 +133,7 @@ function finishWin() {
   if (lastLevel) text = `You finished every world! Total sparks: ${totalSparks()}/${LEVELS.length * 3}.`;
   else if (endOfWorld) text += ` ${WORLDS[Math.floor((levelIdx + 1) / PER_WORLD)].name} is open!`;
   if (newCrown) { text += ` ♛ You earned the ${WORLDS[wi].name} crown!`; setTimeout(() => audio.sfx('crown'), 900); }
-  text += ` Time ${winTime.toFixed(1)} s` + (newBestTime ? ' (new best!)' : prevTime === undefined ? '' : ` (best ${prevTime.toFixed(1)} s)`) + '.';
+  text += `\nTime ${winTime.toFixed(1)}\u00a0s` + (newBestTime ? ' (new best!)' : prevTime === undefined ? '' : ` (best ${prevTime.toFixed(1)}\u00a0s)`);
   $('end-text').textContent = text;
   $('end-primary').textContent = lastLevel ? 'Levels' : 'Next level';
   $('end-levels').hidden = lastLevel;
@@ -210,6 +211,7 @@ cv.addEventListener('pointerup', up);
 cv.addEventListener('pointercancel', up);
 
 window.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return; // leave browser shortcuts alone
   audio.unlock();
   const k = e.key;
   if (k === 't' || k === 'T') { $('steady-btn').click(); return; }

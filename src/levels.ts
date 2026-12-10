@@ -215,7 +215,7 @@ export const LEVELS: LevelDef[] = [
   {
     id: '4-8', name: 'Skyloom Crown',
     ropes: [{ x: 100, y: 100, len: 243 }, { x: 260, y: 100, len: 268 }], orb: { x: 140, y: 340 }, bubbles: [{ x: 380, y: 600 }],
-    portals: [{ ax: 100, ay: 470, bx: 380, by: 420 }], winds: [{ x: 220, y: 120, w: 220, h: 130, a: 180, f: 0.18 }], goal: { x: 110, y: 160 },
+    portals: [{ ax: 100, ay: 470, bx: 380, by: 420 }], winds: [{ x: 220, y: 120, w: 220, h: 130, a: 180, f: 0.18 }], goal: { x: 72, y: 215 },
     strips: [{ x1: 40, y1: 720, x2: 440, y2: 720 }], thorns: [{ x: 240, y: 330, r: 22 }], need: ['warp', 'bubble'], sparks: [{ x: 74, y: 342 }, { x: 388, y: 490 }, { x: 380, y: 570 }],
   },
   // ---------------- World 5: Lodestone Deep ----------------
@@ -247,7 +247,7 @@ export const LEVELS: LevelDef[] = [
   {
     id: '5-6', name: 'Warp Pull',
     ropes: [{ x: 100, y: 100, len: 140 }], orb: { x: 100, y: 240 }, portals: [{ ax: 100, ay: 520, bx: 380, by: 200 }], magnets: [{ x: 350, y: 440 }],
-    goal: { x: 330, y: 705 }, thorns: [{ x: 400, y: 690, r: 26 }], need: ['warp', 'mag', 'unmag'], sparks: [{ x: 100, y: 377 }, { x: 376, y: 468 }, { x: 351, y: 540 }],
+    goal: { x: 330, y: 705 }, thorns: [{ x: 422, y: 690, r: 24 }], need: ['warp', 'mag', 'unmag'], sparks: [{ x: 100, y: 377 }, { x: 376, y: 468 }, { x: 351, y: 540 }],
   },
   {
     id: '5-7', name: 'Pull and Puff', intro: 'Switch the lodestone on first. Then puff the berry toward it and cut while it swings.',

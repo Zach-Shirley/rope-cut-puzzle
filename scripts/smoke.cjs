@@ -4,7 +4,7 @@ const path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [path.resolve(process.argv[2])] }));
 (async () => {
   const url = process.argv[3];
-  const b = await chromium.launch();
+  const b = await chromium.launch({ args: ['--mute-audio'] });
   const errs = [];
   for (const vp of [{ width: 1280, height: 800 }, { width: 375, height: 740 }]) {
     const p = await b.newPage({ viewport: vp, hasTouch: vp.width < 500 });

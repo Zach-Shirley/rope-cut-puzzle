@@ -11,7 +11,7 @@ const srv = http.createServer((q, r) => {
   if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join('dist', 'index.html');
   r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }); r.end(fs.readFileSync(f));
 }).listen(5455, async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch({ args: ['--mute-audio'] });
   const ctx = await b.newContext({ viewport: { width: 375, height: 740 } });
   const p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message));

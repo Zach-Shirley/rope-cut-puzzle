@@ -104,7 +104,7 @@ export const LEVELS: LevelDef[] = [
     ropes: [{ x: 240, y: 90, len: 140 }], orb: { x: 240, y: 230 }, bubbles: [{ x: 240, y: 470 }],
     puffs: [{ x: 440, y: 300, a: 180 }, { x: 40, y: 600, a: 0 }], goal: { x: 400, y: 680 },
     strips: [{ x1: 140, y1: 40, x2: 470, y2: 40 }], thorns: [{ x: 240, y: 620, r: 26 }],
-    sparks: [{ x: 167, y: 210 }, { x: 276, y: 350 }, { x: 328, y: 557 }],
+    sparks: [{ x: 186, y: 219 }, { x: 293, y: 220 }, { x: 338, y: 465 }],
   },
   {
     id: '2-8', name: 'Tidelight Crown',
@@ -163,12 +163,12 @@ export const LEVELS: LevelDef[] = [
   },
   {
     id: '3-8', name: 'Forge Heart',
-    ropes: [{ x: 140, y: 90, len: 150, rail: { dx: 60, dy: 0, period: 200 } }], orb: { x: 140, y: 240 },
-    bubbles: [{ x: 130, y: 560 }], puffs: [{ x: 40, y: 420, a: 0 }], goal: { x: 400, y: 220 }, flip: true,
-    thorns: [{ x: 290, y: 400, r: 24, move: { dx: 0, dy: 120, period: 180 } }],
+    ropes: [{ x: 140, y: 90, len: 150, rail: { dx: 24, dy: 0, period: 220 } }], orb: { x: 140, y: 240 },
+    bubbles: [{ x: 159, y: 554 }], puffs: [{ x: 40, y: 458, a: 0 }], goal: { x: 404, y: 181 }, flip: true,
+    thorns: [{ x: 277, y: 388, r: 23, move: { dx: 0, dy: 121, period: 190 } }],
     strips: [{ x1: 30, y1: 720, x2: 450, y2: 720 }, { x1: 30, y1: 40, x2: 330, y2: 40 }],
     need: ['bubble', 'puff'],
-    sparks: [{ x: 218, y: 239 }, { x: 66, y: 268 }, { x: 179, y: 560 }],
+    sparks: [{ x: 90, y: 238 }, { x: 138, y: 336 }, { x: 154, y: 451 }],
   },
   // ---------------- World 4: Skyloom ----------------
   {
@@ -256,8 +256,8 @@ export const LEVELS: LevelDef[] = [
   },
   {
     id: '5-8', name: 'Lodestone Crown',
-    ropes: [{ x: 240, y: 100, len: 170 }], orb: { x: 240, y: 270 }, magnets: [{ x: 80, y: 310 }, { x: 400, y: 310 }],
-    strips: [{ x1: 40, y1: 760, x2: 440, y2: 760 }], goal: { x: 420, y: 170 },
-    need: ['mag', 'unmag'], sparks: [{ x: 169, y: 254 }, { x: 307, y: 256 }, { x: 366, y: 214 }],
+    ropes: [{ x: 240, y: 100, len: 170 }], orb: { x: 240, y: 270 }, magnets: [{ x: 87, y: 310 }, { x: 408, y: 307 }],
+    strips: [{ x1: 40, y1: 760, x2: 440, y2: 760 }], goal: { x: 401, y: 167 },
+    need: ['mag', 'unmag'], sparks: [{ x: 185, y: 261 }, { x: 303, y: 258 }, { x: 361, y: 219 }],
   },
 ];

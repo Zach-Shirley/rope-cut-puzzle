@@ -152,7 +152,7 @@ function resume() { if (!world) return; running = true; last = performance.now()
 // ---------------- loop ----------------
 function frame(now: number) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now;
   if (world && running) {
     acc += save.steady ? dt * STEADY : dt;
     let n = 0;
@@ -172,12 +172,16 @@ function frame(now: number) {
     if (lostAt > 0 && now - lostAt > 1100) restart();
     if (wonAt > 0 && now - wonAt > 1000) { wonAt = -1; running = false; finishWin(); }
   }
-  if (world) rnd.draw(world);
-  else drawIdle();
+  if (world) rnd.draw(world, dt);
+  else drawIdle(dt);
 }
 // title screen backdrop: a demo world that just hangs there
 const idle = new World(LEVELS[0], true);
-function drawIdle() { idle.step(); rnd.draw(idle); }
+let idleAcc = 0;
+function drawIdle(dt: number) {
+  for (idleAcc += dt; idleAcc >= 1 / 60; idleAcc -= 1 / 60) idle.step();
+  rnd.draw(idle, dt);
+}
 requestAnimationFrame(frame);
 
 // ---------------- input ----------------
@@ -192,7 +196,7 @@ cv.addEventListener('pointerdown', e => {
   if (world.t > 30) hideHint();
   const p = rnd.toWorld(e.clientX, e.clientY);
   lastP = p;
-  rnd.addTrail(p.x, p.y);
+  rnd.addTrail(p.x, p.y, true);
   world.tap(p.x, p.y);
 });
 cv.addEventListener('pointermove', e => {

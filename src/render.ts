@@ -3,7 +3,7 @@ import { World, W, H, ORB_R, BUBBLE_R, PUFF_RANGE, PORTAL_R, MAG_R, MAG_RANGE, t
 import { WORLDS } from './levels';
 
 interface Particle { x: number; y: number; vx: number; vy: number; life: number; max: number; r: number; c: string; g?: number }
-interface Trail { x: number; y: number; t: number }
+interface Trail { x: number; y: number; t: number; start: boolean }
 
 export class Renderer {
   cv: HTMLCanvasElement;
@@ -14,7 +14,8 @@ export class Renderer {
   path: { x: number; y: number }[] = [];   // berry path of the current try
   ghost: { x: number; y: number }[] = [];  // berry path of the last missed try, drawn faintly
   shake = 0;
-  frame = 0;
+  frame = 0; // animation clock in 60ths of a second (fractional), so effects run at one speed on any screen
+  k = 1;     // 60ths of a second since the last draw
   showKeys = false;
   moxGlow = 0;
   moxChomp = 0;
@@ -42,7 +43,7 @@ export class Renderer {
   }
   toWorld(px: number, py: number) { return { x: (px - this.ox) / this.scale, y: (py - this.oy) / this.scale }; }
 
-  addTrail(x: number, y: number) { this.trail.push({ x, y, t: this.frame }); }
+  addTrail(x: number, y: number, start = false) { this.trail.push({ x, y, t: this.frame, start }); }
 
   burst(x: number, y: number, c: string, n: number, sp = 4, r = 3, g = 0) {
     for (let i = 0; i < n; i++) {
@@ -86,13 +87,13 @@ export class Renderer {
     }
   }
 
-  draw(w: World) {
-    this.frame++;
+  draw(w: World, dt = 1 / 60) {
+    this.k = Math.max(0, dt * 60); this.frame += this.k;
     const cx = this.cx, wd = WORLDS[worldOf(w)];
     cx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     this.background(wd);
     let sx = 0, sy = 0;
-    if (this.shake > 0) { sx = (Math.random() - 0.5) * this.shake; sy = (Math.random() - 0.5) * this.shake; this.shake *= 0.85; if (this.shake < 0.5) this.shake = 0; }
+    if (this.shake > 0) { sx = (Math.random() - 0.5) * this.shake; sy = (Math.random() - 0.5) * this.shake; this.shake *= 0.85 ** this.k; if (this.shake < 0.5) this.shake = 0; }
     cx.setTransform(this.dpr * this.scale, 0, 0, this.dpr * this.scale, this.dpr * (this.ox + sx), this.dpr * (this.oy + sy));
     // playfield plate
     cx.save();
@@ -444,11 +445,11 @@ export class Renderer {
     const dist = Math.hypot(o.x - g.x, o.y - g.y);
     const spd = Math.hypot(o.x - o.px, o.y - o.py);
     const antT = w.state === 'play' && dist < 160 && spd > 0.4 ? Math.min(1, (160 - dist) / 100) : 0;
-    this.moxAnt += (antT - this.moxAnt) * 0.12;
+    this.moxAnt += (antT - this.moxAnt) * (1 - 0.88 ** this.k);
     const ant = this.moxAnt;
     const open = w.state === 'won' ? Math.max(0, 1 - (f - this.moxChomp) / 10) : w.state === 'play' ? Math.max(ant, Math.max(0, Math.min(1, (200 - dist) / 130)) * 0.7) : 0;
     const eaten = w.state === 'won';
-    this.moxGlow += ((eaten ? 1 : 0) - this.moxGlow) * 0.05;
+    this.moxGlow += ((eaten ? 1 : 0) - this.moxGlow) * (1 - 0.95 ** this.k);
     const bob = Math.sin(f / 28) * 3;
     const chompAge = f - this.moxChomp;
     const sq = eaten && chompAge < 20 ? 1 + Math.sin((chompAge / 20) * Math.PI) * 0.15 : 1;
@@ -544,11 +545,11 @@ export class Renderer {
   }
 
   particles() {
-    const cx = this.cx;
+    const cx = this.cx, k = this.k, drag = 0.94 ** k;
     cx.save(); cx.globalCompositeOperation = 'lighter';
     this.parts = this.parts.filter(p => {
-      p.x += p.vx; p.y += p.vy; p.vx *= 0.94; p.vy = p.vy * 0.94 + (p.g ?? 0.05); p.life--;
-      const a = p.life / p.max;
+      p.x += p.vx * k; p.y += p.vy * k; p.vx *= drag; p.vy = p.vy * drag + (p.g ?? 0.05) * k; p.life -= k;
+      const a = Math.max(0, p.life / p.max);
       cx.globalAlpha = a; cx.fillStyle = p.c;
       cx.beginPath(); cx.arc(p.x, p.y, p.r * (0.5 + a * 0.5), 0, 7); cx.fill();
       return p.life > 0;
@@ -583,7 +584,7 @@ export class Renderer {
     cx.shadowColor = '#fff'; cx.shadowBlur = 12;
     for (let i = 1; i < this.trail.length; i++) {
       const a = this.trail[i - 1], b = this.trail[i];
-      if (b.t - a.t > 3 && Math.hypot(b.x - a.x, b.y - a.y) > 80) continue;
+      if (b.start) continue;
       const life = 1 - (this.frame - b.t) / 14;
       cx.strokeStyle = `rgba(255,255,255,${life * 0.9})`; cx.lineWidth = 1 + life * 5;
       cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke();

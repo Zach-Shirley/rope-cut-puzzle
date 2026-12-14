@@ -7,7 +7,7 @@ const S = sols as Record<string, Action[]>;
 
 describe('level set', () => {
   it('has 5 worlds of 8 levels with unique ids and 3 sparks each', () => {
-    expect(WORLDS.length).toBe(5);
+    expect(WORLDS.length).toBe(6);
     expect(LEVELS.length).toBe(WORLDS.length * PER_WORLD);
     expect(new Set(LEVELS.map(l => l.id)).size).toBe(LEVELS.length);
     for (const l of LEVELS) expect(l.sparks.length).toBe(3);
@@ -57,6 +57,31 @@ describe('physics', () => {
     w.cutRope(0); w.cutRope(1);
     for (let i = 0; i < 400 && w.state === 'play'; i++) w.step();
     expect(w.state).toBe('lost');
+  });
+  it('a hook post throws a rope only while the berry is within reach, and only once', () => {
+    const l = LEVELS.find(x => x.id === '6-1')!;
+    const far = new World({ ...l, hooks: [{ x: 460, y: 760 }] });
+    expect(far.hook(0)).toBe(false);
+    expect(far.ropes.length).toBe(1);
+    const w = new World(l);
+    expect(w.hook(0)).toBe(true);
+    expect(w.ropes.length).toBe(2);
+    expect(w.hook(0)).toBe(false);
+    w.cutRope(0);
+    const h = l.hooks![0], r = w.ropes[1];
+    for (let i = 0; i < 200; i++) { w.step(); if (w.state !== 'play') break; expect(Math.hypot(w.orb.x - h.x, w.orb.y - h.y)).toBeLessThanOrEqual(r.len + 0.01); }
+  });
+  it('World 6 cannot be won without throwing a hook', () => {
+    // every hook-free move list from many random tries: none may feed Mox
+    let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (const l of LEVELS.filter(x => x.id.startsWith('6-'))) {
+      const acts: Action[] = [{ k: 'cut', i: 0, t: 0 }, ...(l.puffs ?? []).map((_, i) => ({ k: 'puff', i, t: 0 }) as Action)];
+      if (l.bubbles?.length) acts.push({ k: 'pop', t: 0 });
+      for (let k = 0; k < 300; k++) {
+        const pick = acts.filter(() => rnd() < 0.7).map(a => ({ ...a, t: Math.floor(rnd() * 400) }));
+        expect(replay(l, pick).state, `${l.id} ${JSON.stringify(pick)}`).not.toBe('won');
+      }
+    }
   });
   it('a switched-on lodestone holds the berry, and letting go drops it', () => {
     const l = LEVELS.find(x => x.id === '5-3')!;

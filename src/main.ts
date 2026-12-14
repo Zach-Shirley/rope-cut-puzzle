@@ -238,6 +238,9 @@ window.addEventListener('keydown', e => {
   else if (k === 'a' || k === 'A') world.mag(0);
   else if (k === 's' || k === 'S') world.mag(1);
   else if (k === 'd' || k === 'D') world.mag(2);
+  else if (k === 'q' || k === 'Q') world.hook(0);
+  else if (k === 'w' || k === 'W') world.hook(1);
+  else if (k === 'e' || k === 'E') world.hook(2);
   else if (k === 'g' || k === 'G') flip();
   else if (k === 'r' || k === 'R') restart();
   else if (k === 'Escape' || k === 'p' || k === 'P') pause();

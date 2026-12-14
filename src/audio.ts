@@ -85,7 +85,7 @@ function noise(t: number, vol: number, dur: number, freq: number, type: BiquadFi
   n.connect(f).connect(g).connect(out ?? sfxBus); n.start(t);
 }
 
-export type Sfx = 'cut' | 'spark' | 'pop' | 'bubble' | 'puff' | 'bounce' | 'snag' | 'flip' | 'win' | 'lose' | 'click' | 'peg' | 'star' | 'warp' | 'wind' | 'mag' | 'unmag' | 'cling' | 'crown';
+export type Sfx = 'cut' | 'spark' | 'pop' | 'bubble' | 'puff' | 'bounce' | 'snag' | 'flip' | 'win' | 'lose' | 'click' | 'peg' | 'star' | 'warp' | 'wind' | 'mag' | 'unmag' | 'cling' | 'crown' | 'hook' | 'hookmiss';
 let sparkStep = 0;
 export function resetSparkStep() { sparkStep = 0; }
 // x: where it happened in the 480-wide world, so sounds sit left or right in stereo
@@ -125,6 +125,8 @@ export function sfx(kind: Sfx, x?: number) {
     case 'unmag': tone(bus, t, 140, 0.08, 0.35, 'sawtooth', 55, 0.01); tone(bus, t, mtof(root + 7), 0.03, 0.3, 'sine', mtof(root - 5)); break;
     case 'cling': tone(bus, t, mtof(root + 31) * vary, 0.06, 0.35, 'triangle'); tone(bus, t, mtof(root + 38) * vary, 0.025, 0.25, 'sine'); noise(t, 0.05, 0.03, 6000, 'highpass'); break;
     case 'crown': [0, 7, 12, 16, 19, 24].forEach((d, i) => tone(bus, t + i * 0.07, mtof(root + 12 + d), 0.05, 0.9)); break;
+    case 'hook': pluck(bus, t, mtof(64), 0.12, 0.45); tone(bus, t, mtof(76), 0.05, 0.25, 'triangle'); noise(t, 0.04, 0.06, 4000, 'highpass'); break;
+    case 'hookmiss': tone(bus, t, mtof(50), 0.05, 0.12, 'triangle', mtof(45)); break;
     case 'wind': noise(t, 0.08, 0.5, 600, 'bandpass', 1400); break;
   }
 }

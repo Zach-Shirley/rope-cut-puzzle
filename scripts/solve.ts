@@ -20,10 +20,11 @@ const pick = <T>(a: T[]) => a[Math.floor(rnd() * a.length)];
 
 function actionSet(d: LevelDef): Omit<Action, 't'>[] {
   const out: Omit<Action, 't'>[] = [];
-  const nr = (d.ropes?.length ?? 0) + (d.snags?.length ?? 0);
+  const nr = (d.ropes?.length ?? 0) + (d.snags?.length ?? 0) + (d.hooks?.length ?? 0);
   for (let i = 0; i < nr; i++) out.push({ k: 'cut', i });
   (d.puffs ?? []).forEach((_, i) => out.push({ k: 'puff', i }));
   (d.magnets ?? []).forEach((_, i) => out.push({ k: 'mag', i }));
+  (d.hooks ?? []).forEach((_, i) => out.push({ k: 'hook', i }));
   if (d.bubbles?.length) out.push({ k: 'pop' });
   if (d.flip) out.push({ k: 'flip' });
   return out;

@@ -11,20 +11,24 @@ let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 21474836
 const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(6.2832 * rnd());
 type Knob = { get: (d: LevelDef) => number; set: (d: LevelDef, v: number) => void; s: number; lo: number; hi: number };
 const K = (f: (d: any) => any, key: string, s: number, lo: number, hi: number): Knob => ({ get: d => f(d)[key], set: (d, v) => { f(d)[key] = Math.round(v); }, s, lo, hi });
-const goal = [K(d => d.goal, 'x', 15, 60, 420), K(d => d.goal, 'y', 15, 100, 720)];
+const goal = [K(d => d.goal, 'x', 15, 60, 600), K(d => d.goal, 'y', 15, 100, 720)];
 const KNOBS: Record<string, Knob[]> = {
   '2-7': [...goal, K(d => d.puffs[0], 'y', 12, 260, 330), K(d => d.puffs[1], 'y', 12, 520, 680), K(d => d.thorns[0], 'r', 2, 18, 26)],
   '3-8': [...goal, K(d => d.ropes[0].rail, 'dx', 8, 24, 80), K(d => d.ropes[0].rail, 'period', 20, 160, 320), K(d => d.bubbles[0], 'x', 12, 90, 220), K(d => d.bubbles[0], 'y', 12, 500, 640), K(d => d.puffs[0], 'y', 12, 320, 520), K(d => d.thorns[0], 'x', 10, 240, 340), K(d => d.thorns[0], 'y', 12, 340, 520), K(d => d.thorns[0], 'r', 2, 18, 26), K(d => d.thorns[0].move, 'dy', 10, 60, 130), K(d => d.thorns[0].move, 'period', 20, 160, 300)],
-  '5-8': [...goal, K(d => d.magnets[0], 'x', 10, 60, 140), K(d => d.magnets[0], 'y', 10, 260, 380), K(d => d.magnets[1], 'x', 10, 340, 420), K(d => d.magnets[1], 'y', 10, 260, 400)],
+  '6-8': [...goal, K(d => d.hooks[1], 'x', 12, 260, 400), K(d => d.hooks[1], 'y', 12, 340, 500), K(d => d.hooks[2], 'x', 12, 120, 260), K(d => d.hooks[2], 'y', 12, 480, 640), K(d => d.thorns[0], 'x', 12, 240, 400), K(d => d.thorns[0], 'y', 12, 560, 700)],
+  '5-8': [...goal, K(d => d.magnets[0], 'x', 10, 60, 140), K(d => d.magnets[0], 'y', 10, 260, 380), K(d => d.magnets[1], 'x', 10, 340, 600), K(d => d.magnets[1], 'y', 10, 260, 400)],
 };
 const knobs = KNOBS[id];
 const N = 80, noise: number[][] = Array.from({ length: N }, () => Array.from({ length: 6 }, () => Math.max(-20, Math.min(20, gauss() * 8))));
 const jit = (a: Action[], n: number[]) => a.map((x, j) => ({ ...x, t: Math.max(0, Math.round(x.t + n[j])) }));
-const won = (d: LevelDef, a: Action[]) => { const r = replay(d, a, 420); return r.state === 'won' && r.used; };
+const won = (d: LevelDef, a: Action[]) => { const r = replay(d, a, 600); return r.state === 'won' && r.used; };
 const rate = (d: LevelDef, a: Action[]) => noise.reduce((s, n) => s + (won(d, jit(a, n)) ? 1 : 0), 0) / N;
 // no shortcut: the level must not be winnable with fewer moves
-const shortcut = (d: LevelDef, a: Action[]) => {
-  const w = (x: Action[]) => replay(d, x, 420).state === 'won';
+const shortcut = (d: LevelDef, a0: Action[]) => {
+  // World 6: only hook-free wins count as shortcuts (other hook routes are allowed)
+  const a = d.hooks ? a0.filter(x => x.k !== 'hook') : a0;
+  if (d.hooks) { for (let t = 0; t < 400; t += 4) if (replay(d, [{ k: 'cut', i: 0, t }], 600).state === 'won') return true; return false; }
+  const w = (x: Action[]) => replay(d, x, 600).state === 'won';
   if (w([])) return true;
   for (const x of a) for (let t = 0; t < 240; t += 6) if (w([{ ...x, t }])) return true;
   if (a.length > 2) for (const x of a) for (const y of a) if (x !== y) for (let t = 0; t < 130; t += 9) for (let u = t; u < t + 130; u += 9) if (w([{ ...x, t }, { ...y, t: u }])) return true;
@@ -43,7 +47,7 @@ for (let it = 0; it < ITER; it++) {
   if (v2 > val - T * rnd() && r2 > 0 && !shortcut(d2, a2)) { d = d2; a = a2; r = r2; val = v2; }
 }
 // sparks: the three path points that most winning jittered runs all pass
-const path = (a: Action[]) => { const w = new World({ ...d, sparks: [] }); const acts = [...a].sort((x, y) => x.t - y.t); let k = 0; const p: { x: number; y: number }[] = []; while (w.state === 'play' && w.t < 420) { while (k < acts.length && acts[k].t <= w.t) w.apply(acts[k++]); w.step(); p.push({ x: w.orb.x, y: w.orb.y }); } return p; };
+const path = (a: Action[]) => { const w = new World({ ...d, sparks: [] }); const acts = [...a].sort((x, y) => x.t - y.t); let k = 0; const p: { x: number; y: number }[] = []; while (w.state === 'play' && w.t < 600) { while (k < acts.length && acts[k].t <= w.t) w.apply(acts[k++]); w.step(); p.push({ x: w.orb.x, y: w.orb.y }); } return p; };
 const runs = noise.map(n => jit(a, n)).filter(x => won(d, x)).map(path);
 const c = path(a).filter((p, i) => i % 2 === 0 && Math.hypot(p.x - d.orb.x, p.y - d.orb.y) > 50 && Math.hypot(p.x - d.goal.x, p.y - d.goal.y) > 62);
 const cand = c.filter((p, i) => c.findIndex(q => Math.hypot(p.x - q.x, p.y - q.y) < 8) === i).map(p => ({ p, hit: runs.map(q => q.some(v => Math.hypot(v.x - p.x, v.y - p.y) < 42)) }));

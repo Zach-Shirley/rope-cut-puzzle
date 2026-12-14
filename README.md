@@ -6,7 +6,7 @@ Rope Cut Puzzle is a physics puzzle game for phone and desktop. A glowing berry 
 
 **Play it:** https://zach-shirley.github.io/rope-cut-puzzle/
 
-**Status:** Finished (v1.6). 40 levels in 5 worlds. Every level has a stored three-spark solution that the test suite replays on the real physics.
+**Status:** Finished (v1.7). 48 levels in 6 worlds. Every level has a stored three-spark solution that the test suite replays on the real physics.
 
 ![Rope Cut Puzzle screenshot](docs/screenshot.png)
 
@@ -22,6 +22,7 @@ Rope Cut Puzzle is a physics puzzle game for phone and desktop. A glowing berry 
 - **Drift hooks** slide on rails. **Orbit thorns** patrol back and forth.
 - **Wind streams** push the berry along their arrows. **Warp rings** send it out of their twin ring, and any ropes snap as it passes through.
 - **Lodestones** pull the berry while they are switched on. Tap one (or press `A`, `S`, `D`) to switch it on or off. Close up, a lodestone holds the berry until you let go.
+- **Hook posts** throw a fresh rope to the berry: tap one (or press `Q`, `W`, `E`) while the berry is inside its dotted ring, which lights up while a throw would land. Each post throws once.
 - The **⇅ Gravity** button in the top bar (`G`) flips which way things fall.
 - **🐢 Steady** (menu or pause screen, or `T`) runs time at 60% so every timing window lasts longer in real time. The physics are unchanged, so sparks and stars still count. After four misses on one level the game suggests it.
 - After a miss, a faint dotted **ghost** of the last try's path stays on the board, so you can see how early or late you were. A miss that passes close to Mox says "So close!"
@@ -39,8 +40,9 @@ Each mechanic gets its own introduction level with a one-line hint before it is 
 | Starforge | 3-1 to 3-8 | glowstones, drift hooks, orbit thorns, gravity flip |
 | Skyloom | 4-1 to 4-8 | wind streams, warp rings, then mixed with bubbles, snags, gust pods and thorns |
 | Lodestone Deep | 5-1 to 5-8 | lodestones (switchable magnets): catch and release, relays between two, then mixed with bubbles, warp rings and gust pods |
+| Hookwood | 6-1 to 6-8 | hook posts: catch the berry with a rope you throw, hand it from post to post, then mixed with drums, bubbles and a patrolling thorn |
 
-Levels unlock in order. Progress and best sparks are saved in the browser (`localStorage`).
+Levels unlock in order. Hookwood (added in v1.7) opens after 5-8, so saves from earlier versions carry straight on. Progress and best sparks are saved in the browser (`localStorage`).
 
 **Sparks and crowns:** each level has 3 sparks (the stars). The level select shows each world's spark count, and a world whose 24 sparks are all collected is marked **♛ Crowned**. The main menu shows total sparks and crowns.
 
@@ -84,6 +86,7 @@ It is a PWA. A generated service worker precaches every built file, so after one
 - **AI play-test 2 (World 4):** a second subagent played the new Skyloom levels and rechecked mobile. It found that 4-2 needed an exact frame-perfect stagger, that 4-8's perfect run was tight, that the floating Gravity button covered the thorn strip on a phone, and that the world tabs had uneven heights. 4-2 was redesigned as a single-rope swing into the wind (about 10 frames to win with all sparks, repeating every swing). 4-8 got a wider stored line. The Gravity button moved into the top bar, and the tabs now share one height.
 - **AI play-test 3 (World 5):** a Sonnet subagent played Lodestone Deep with real clicks, swipes, taps and keys. It solved 7 of 8 levels by experimenting, and 5-7 with all 3 sparks only after being given the intended line. All 8 stored solutions won with 3 sparks on every try. On a 375 px touch screen, lodestone taps registered reliably, with no sideways scroll. The star and crown counts were correct, and there were zero console errors. From its report: 5-2 and 5-7 got short hints, the duplicate "Levels" button on the final win screen was removed, and the world tabs now share equal widths.
 - **Timing windows** (`scripts/windows.ts`, and `scripts/windows2.ts` for win-only next to all-sparks): for each stored solution, how many frames each move can shift and still win. v1.4 reworked 15 levels whose moves allowed only 4 to 9 frames (1-3, 1-4, 1-5, 1-7, 1-8, 2-3, 2-6, 2-8, 3-2, 3-5, 3-6, 3-7, 3-8, 4-4, 4-8). `scripts/forgive2.ts` moved each level's goal or the berry's starting point and kept the smallest change that made the tightest move allow at least 12 to 18 frames. Sparks were then re-placed on the new paths with `scripts/widen.ts`. v1.6 loosened the last three tight ones (2-7, 3-8, 5-8) with `scripts/robust.ts`, which adds random timing errors to every move and keeps small layout changes that win more often: 3-8 went from 6 frames to 28, and 5-8 from 19 to 38. Each move on its own now allows at least 9 frames to win, and most allow 12 to 120. Steady mode (60% speed) adds two thirds more real time on top.
+- **World 6 (v1.7)** was laid out with `scripts/design.ts` (finds the most forgiving move list when every move gets a random timing error of about 8 frames, checks shorter move lists, and places the sparks where most of those runs pass) and `scripts/goalscan.ts` (moves Mox to spots the berry can only reach after throwing a hook). A test confirms that no World 6 level can be won without a hook. Tightest single move for all three sparks: 6-1 121 frames, 6-2 121, 6-3 54, 6-4 28, 6-5 30, 6-6 30, 6-7 102, 6-8 23.
 - **Quality pass, 2026-12-10:** an automated run played all 40 levels in order from a fresh save at 375x812, using the game's own screens and touch-style input. `scripts/novice.ts` estimates difficulty by playing each level's moves at random times.
 - **Not tested:** real phones and tablets (only emulated touch and viewport), real players in the target age group, and sound quality on real speakers.
 

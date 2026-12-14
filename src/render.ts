@@ -1,5 +1,5 @@
 // Canvas renderer. Everything is drawn in code: no image files.
-import { World, W, H, ORB_R, BUBBLE_R, PUFF_RANGE, PORTAL_R, MAG_R, MAG_RANGE, type Ev, type WindDef } from './physics';
+import { World, W, H, ORB_R, BUBBLE_R, PUFF_RANGE, PORTAL_R, MAG_R, MAG_RANGE, HOOK_R, type Ev, type WindDef } from './physics';
 import { WORLDS } from './levels';
 
 interface Particle { x: number; y: number; vx: number; vy: number; life: number; max: number; r: number; c: string; g?: number }
@@ -22,6 +22,7 @@ export class Renderer {
   moxAnt = 0;
   drumHit = new Map<number, number>();
   snagFlash = new Map<number, number>();
+  hookMiss = new Map<number, number>();
   bokeh: { x: number; y: number; r: number; s: number; p: number }[] = [];
 
   constructor(cv: HTMLCanvasElement) {
@@ -74,6 +75,8 @@ export class Renderer {
         (w.def.drums ?? []).forEach((d, i) => { if (Math.hypot(d.x - e.x, d.y - e.y) < 90) this.drumHit.set(i, this.frame); });
         this.burst(e.x, e.y, acc, 12, 4, 2.5); break;
       }
+      case 'hook': this.burst(e.x, e.y, acc, 16, 3.5, 2.2); this.burst(w.orb.x, w.orb.y, '#ffe2b8', 8, 2, 2); break;
+      case 'hookmiss': this.hookMiss.set(e.i!, this.frame); break;
       case 'snag': this.snagFlash.set(e.i!, this.frame); this.burst(e.x, e.y, acc, 14, 3, 2); break;
       case 'win': this.moxChomp = this.frame; this.burst(e.x, e.y, '#ffe9a8', 40, 6, 3.5); break;
       case 'lose': this.shake = 14; this.burst(e.x, e.y, '#ff5a6e', 30, 6, 3.5); break;
@@ -113,6 +116,7 @@ export class Renderer {
     (d.snags ?? []).forEach((s, i) => this.snag(s.x, s.y, s.r, w.snagUsed[i], i, wd.accent));
     (d.pegs ?? []).forEach(p => this.peg(p.x, p.y, p.r, wd.accent));
     (d.magnets ?? []).forEach((m, i) => this.magnet(w, m.x, m.y, i));
+    (d.hooks ?? []).forEach((h, i) => this.hookPost(w, h.x, h.y, h.r ?? HOOK_R, i, wd.accent));
     (d.drums ?? []).forEach((dr, i) => this.drum(dr.x, dr.y, dr.a, dr.w, i, wd.accent));
     this.drawGhost();
     w.thorns.forEach(t => this.thorn(t.x, t.y, t.r));
@@ -162,7 +166,7 @@ export class Renderer {
       if (pc.length < 2) continue;
       cx.lineCap = 'round'; cx.lineJoin = 'round';
       smooth(cx, pc); cx.strokeStyle = 'rgba(0,0,0,0.55)'; cx.lineWidth = 7; cx.stroke();
-      smooth(cx, pc); cx.strokeStyle = r.snag ? hexA(acc, 0.95) : '#d8a777'; cx.lineWidth = 4.2; cx.stroke();
+      smooth(cx, pc); cx.strokeStyle = r.snag ? hexA(acc, 0.95) : r.hook ? '#f2cf8f' : '#d8a777'; cx.lineWidth = 4.2; cx.stroke();
       smooth(cx, pc); cx.strokeStyle = taut ? 'rgba(255,240,220,0.85)' : 'rgba(255,240,220,0.45)'; cx.lineWidth = 1.4; cx.setLineDash([5, 6]); cx.stroke(); cx.setLineDash([]);
     }
   }
@@ -323,6 +327,33 @@ export class Renderer {
       cx.fill();
     }
     cx.restore();
+  }
+
+  // hook post: a ring shows its reach; it lights up while the berry is inside, so the player knows a throw will land
+  hookPost(w: World, x: number, y: number, r: number, i: number, acc: string) {
+    if (w.hookUsed[i]) return; // the rope's own anchor marks it from now on
+    const cx = this.cx, f = this.frame, o = w.orb;
+    const inReach = w.state === 'play' && Math.hypot(o.x - x, o.y - y) <= r;
+    const miss = this.hookMiss.get(i), mAge = miss === undefined ? 99 : f - miss;
+    cx.save();
+    cx.setLineDash([3, 9]); cx.lineDashOffset = f * 0.3;
+    cx.strokeStyle = inReach ? hexA(acc, 0.85) : 'rgba(255,255,255,0.18)'; cx.lineWidth = inReach ? 2.5 : 1.5;
+    cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.stroke(); cx.setLineDash([]);
+    if (inReach) {
+      const g = cx.createRadialGradient(x, y, r * 0.3, x, y, r);
+      g.addColorStop(0, hexA(acc, 0)); g.addColorStop(1, hexA(acc, 0.12 + 0.05 * Math.sin(f / 6)));
+      cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill();
+    }
+    if (mAge < 20) { cx.strokeStyle = `rgba(255,120,120,${0.7 * (1 - mAge / 20)})`; cx.lineWidth = 3; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.stroke(); }
+    // the post: a ring with a curled hook
+    cx.translate(x + (mAge < 12 ? Math.sin(mAge * 1.8) * 3 : 0), y);
+    cx.shadowColor = acc; cx.shadowBlur = inReach ? 18 : 8;
+    cx.fillStyle = '#1d1418'; cx.beginPath(); cx.arc(0, 0, 13, 0, 7); cx.fill();
+    cx.strokeStyle = inReach ? '#fff1d6' : acc; cx.lineWidth = 2.5; cx.stroke();
+    cx.shadowBlur = 0; cx.lineCap = 'round'; cx.lineWidth = 3; cx.strokeStyle = inReach ? '#fff1d6' : hexA(acc, 0.9);
+    cx.beginPath(); cx.moveTo(0, -7); cx.lineTo(0, 3); cx.arc(-4, 3, 4, 0, Math.PI); cx.stroke();
+    cx.restore();
+    if (this.showKeys && i < 3) this.keyTag(x + 20, y - 18, 'QWE'[i]);
   }
 
   snag(x: number, y: number, r: number, used: boolean, i: number, acc: string) {

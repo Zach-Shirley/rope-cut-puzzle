@@ -18,13 +18,15 @@ export interface StripDef { x1: number; y1: number; x2: number; y2: number }
 export interface WindDef { x: number; y: number; w: number; h: number; a: number; f: number } // rect (x,y = top-left), blows toward angle a (deg) with strength f
 export interface PortalDef { ax: number; ay: number; bx: number; by: number } // two-way warp pair
 export interface MagnetDef { x: number; y: number; on?: boolean } // lodestone: tap to switch its pull on or off
+export interface HookDef { x: number; y: number; r?: number } // hook post: tap to throw a fresh rope to the berry while it is within reach (once)
 
 export type Action =
   | { t: number; k: 'cut'; i: number }
   | { t: number; k: 'puff'; i: number }
   | { t: number; k: 'pop' }
   | { t: number; k: 'flip' }
-  | { t: number; k: 'mag'; i: number };
+  | { t: number; k: 'mag'; i: number }
+  | { t: number; k: 'hook'; i: number };
 
 export interface LevelDef {
   id: string;
@@ -44,6 +46,7 @@ export interface LevelDef {
   winds?: WindDef[];
   portals?: PortalDef[];
   magnets?: MagnetDef[];
+  hooks?: HookDef[];
   flip?: boolean;
   need?: EvKind[]; // events the intended solution must use (checked by the solver and tests)
 }
@@ -56,6 +59,7 @@ export const SPARK_R = 26; // generous pickup radius (the star drawn is smaller)
 export const PUFF_RANGE = 330;
 export const MAG_R = 20;       // solid body of a lodestone
 export const MAG_RANGE = 230;  // reach of its pull
+export const HOOK_R = 130;     // default reach of a hook post
 const MAG_F = 0.7;
 const G = 0.32;
 const MAX_V = 26;
@@ -68,11 +72,12 @@ export interface Rope {
   rail?: Move;
   cut: boolean;
   snag: boolean;
+  hook?: boolean;               // thrown from a hook post
   pts: Pt[];                    // visual chain, pts[0] = anchor; the orb closes it
   brk: number;                  // visual link that was cut (-1 = intact)
   seg: number;
 }
-export type EvKind = 'cut' | 'spark' | 'win' | 'lose' | 'puff' | 'pop' | 'bubble' | 'snag' | 'bounce' | 'flip' | 'peg' | 'wind' | 'warp' | 'mag' | 'unmag' | 'cling';
+export type EvKind = 'cut' | 'spark' | 'win' | 'lose' | 'puff' | 'pop' | 'bubble' | 'snag' | 'bounce' | 'flip' | 'peg' | 'wind' | 'warp' | 'mag' | 'unmag' | 'cling' | 'hook' | 'hookmiss';
 export const PORTAL_R = 26;
 export interface Ev { k: EvKind; x: number; y: number; i?: number }
 
@@ -101,6 +106,7 @@ export class World {
   magOn: boolean[];
   magT: number[];
   cling = false;
+  hookUsed: boolean[];
 
   constructor(def: LevelDef, visual = false) {
     this.def = def;
@@ -114,6 +120,7 @@ export class World {
     this.puffT = (def.puffs ?? []).map(() => -99);
     this.magOn = (def.magnets ?? []).map(m => !!m.on);
     this.magT = (def.magnets ?? []).map(() => -99);
+    this.hookUsed = (def.hooks ?? []).map(() => false);
     this.updateMovers();
     if (visual) for (let i = 0; i < 90; i++) this.stepChains(true);
   }
@@ -176,10 +183,23 @@ export class World {
     this.magOn[i] = !this.magOn[i]; this.magT[i] = this.t;
     this.events.push({ k: this.magOn[i] ? 'mag' : 'unmag', x: m.x, y: m.y, i });
   }
+  // hook post: throws a rope to the berry if it is within reach; one throw per post
+  hook(i: number) {
+    const h = this.def.hooks?.[i];
+    if (!h || this.hookUsed[i] || this.state !== 'play') return false;
+    const o = this.orb, d = Math.hypot(o.x - h.x, o.y - h.y);
+    if (d > (h.r ?? HOOK_R)) { this.events.push({ k: 'hookmiss', x: h.x, y: h.y, i }); return false; }
+    this.hookUsed[i] = true;
+    this.addRope(h.x, h.y, Math.max(d, ORB_R + 6), undefined, false);
+    this.ropes[this.ropes.length - 1].hook = true;
+    this.events.push({ k: 'hook', x: h.x, y: h.y, i });
+    return true;
+  }
   apply(a: Action) {
     if (a.k === 'cut') this.cutRope(a.i);
     else if (a.k === 'puff') this.puff(a.i);
     else if (a.k === 'mag') this.mag(a.i);
+    else if (a.k === 'hook') this.hook(a.i);
     else if (a.k === 'pop') this.pop();
     else this.flip();
   }
@@ -190,6 +210,8 @@ export class World {
     for (let i = 0; i < puffs.length; i++) if (Math.hypot(puffs[i].x - x, puffs[i].y - y) < 40) { this.puff(i); return true; }
     const mags = this.def.magnets ?? [];
     for (let i = 0; i < mags.length; i++) if (Math.hypot(mags[i].x - x, mags[i].y - y) < 42) { this.mag(i); return true; }
+    const hooks = this.def.hooks ?? [];
+    for (let i = 0; i < hooks.length; i++) if (!this.hookUsed[i] && Math.hypot(hooks[i].x - x, hooks[i].y - y) < 40) { this.hook(i); return true; }
     if (this.bubble && Math.hypot(this.orb.x - x, this.orb.y - y) < BUBBLE_R + 22) return this.pop();
     for (const b of this.bubbles) if (b.alive && Math.hypot(b.x - x, b.y - y) < BUBBLE_R + 10) {
       b.alive = false; this.events.push({ k: 'pop', x: b.x, y: b.y }); return true;

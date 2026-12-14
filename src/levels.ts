@@ -9,6 +9,7 @@ export const WORLDS: WorldDef[] = [
   { name: 'Starforge', sub: 'A drifting forge where even gravity bends', hue: ['#0c0418', '#2a0c44', '#04020a'], accent: '#c77dff' },
   { name: 'Skyloom', sub: 'Night winds and warp rings high above the clouds', hue: ['#031110', '#0b302b', '#010605'], accent: '#ffd166' },
   { name: 'Lodestone Deep', sub: 'Old mines where humming lodestones tug the berry', hue: ['#040a18', '#0d1c3c', '#01030a'], accent: '#6ea8ff' },
+  { name: 'Hookwood', sub: 'An old orchard of hook posts: throw a line to catch the berry', hue: ['#0a1006', '#22300e', '#030502'], accent: '#b5e655' },
 ];
 export const PER_WORLD = 8;
 
@@ -259,5 +260,46 @@ export const LEVELS: LevelDef[] = [
     ropes: [{ x: 240, y: 100, len: 170 }], orb: { x: 240, y: 270 }, magnets: [{ x: 87, y: 310 }, { x: 408, y: 307 }],
     strips: [{ x1: 40, y1: 760, x2: 440, y2: 760 }], goal: { x: 401, y: 167 },
     need: ['mag', 'unmag'], sparks: [{ x: 185, y: 261 }, { x: 303, y: 258 }, { x: 361, y: 219 }],
+  },
+  // ---------------- World 6: Hookwood ----------------
+  {
+    id: '6-1', name: 'First Hook', intro: 'Tap the hook post while the berry is inside its glowing ring: it throws a fresh rope.',
+    ropes: [{ x: 120, y: 110, len: 140 }], orb: { x: 120, y: 250 }, hooks: [{ x: 230, y: 300 }], goal: { x: 290, y: 405 },
+    strips: [{ x1: 30, y1: 775, x2: 450, y2: 775 }], need: ['hook'], sparks: [{ x: 120, y: 316 }, { x: 142, y: 383 }, { x: 218, y: 420 }],
+  },
+  {
+    id: '6-2', name: 'Swap Hands',
+    ropes: [{ x: 100, y: 100, len: 140 }], orb: { x: 100, y: 240 }, hooks: [{ x: 200, y: 320 }], goal: { x: 318, y: 349 },
+    strips: [{ x1: 30, y1: 775, x2: 450, y2: 775 }], need: ['hook'], sparks: [{ x: 100, y: 300 }, { x: 147, y: 437 }, { x: 290, y: 411 }],
+  },
+  {
+    id: '6-3', name: 'Two Posts',
+    ropes: [{ x: 100, y: 100, len: 130 }], orb: { x: 100, y: 230 }, hooks: [{ x: 200, y: 300 }, { x: 330, y: 450 }], goal: { x: 430, y: 470 },
+    thorns: [{ x: 120, y: 560, r: 30 }], strips: [{ x1: 30, y1: 775, x2: 450, y2: 775 }], need: ['hook'], sparks: [{ x: 100, y: 296 }, { x: 186, y: 421 }, { x: 269, y: 548 }],
+  },
+  {
+    id: '6-4', name: 'Bramble Bridge',
+    ropes: [{ x: 90, y: 100, len: 140 }], orb: { x: 90, y: 240 }, hooks: [{ x: 190, y: 310 }, { x: 330, y: 330 }], goal: { x: 350, y: 345 },
+    strips: [{ x1: 30, y1: 600, x2: 330, y2: 600 }, { x1: 30, y1: 775, x2: 450, y2: 775 }], need: ['hook'], sparks: [{ x: 90, y: 306 }, { x: 159, y: 428 }, { x: 288, y: 383 }],
+  },
+  {
+    id: '6-5', name: 'Rebound Catch',
+    ropes: [{ x: 100, y: 100, len: 140 }], orb: { x: 100, y: 240 }, drums: [{ x: 100, y: 700, a: -90, w: 50 }], hooks: [{ x: 210, y: 330 }], goal: { x: 340, y: 420 },
+    strips: [{ x1: 30, y1: 775, x2: 450, y2: 775 }], need: ['hook', 'bounce'], sparks: [{ x: 100, y: 306 }, { x: 100, y: 448 }, { x: 100, y: 605 }],
+  },
+  {
+    id: '6-6', name: 'Float and Grab',
+    ropes: [{ x: 110, y: 380, len: 140 }], orb: { x: 110, y: 520 }, bubbles: [{ x: 110, y: 620 }], hooks: [{ x: 220, y: 330 }], goal: { x: 248, y: 454 },
+    strips: [{ x1: 30, y1: 775, x2: 450, y2: 775 }], need: ['hook', 'bubble'], sparks: [{ x: 110, y: 582 }, { x: 110, y: 464 }, { x: 110, y: 345 }],
+  },
+  {
+    id: '6-7', name: 'Patrol',
+    ropes: [{ x: 110, y: 90, len: 150 }], orb: { x: 110, y: 240 }, hooks: [{ x: 220, y: 300 }], goal: { x: 300, y: 400 },
+    thorns: [{ x: 140, y: 440, r: 22, move: { dx: 60, dy: 0, period: 200 } }], strips: [{ x1: 30, y1: 775, x2: 450, y2: 775 }], need: ['hook'], sparks: [{ x: 110, y: 300 }, { x: 139, y: 396 }, { x: 237, y: 424 }],
+  },
+  {
+    id: '6-8', name: 'Hookwood Crown',
+    ropes: [{ x: 80, y: 100, len: 120 }], orb: { x: 80, y: 220 }, hooks: [{ x: 190, y: 280 }, { x: 322, y: 420 }, { x: 189, y: 591 }], goal: { x: 427, y: 718 },
+    thorns: [{ x: 331, y: 666, r: 24 }], strips: [{ x1: 30, y1: 775, x2: 450, y2: 775 }], need: ['hook'], sparks: [{ x: 80, y: 274 }, { x: 116, y: 381 }, { x: 215, y: 403 }],
   },
 ];

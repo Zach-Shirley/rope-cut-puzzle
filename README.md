@@ -77,7 +77,7 @@ It is a PWA. A generated service worker precaches every built file, so after one
 ## Verification
 
 - **Automated (vitest):** `tests/levels.test.ts`
-  - Every one of the 40 levels is replayed from its stored solution in `src/solutions.json` on the real physics, and must finish with Mox fed, **all 3 sparks** collected, and the level's featured mechanic actually used (for example the gravity flip in 3-7).
+  - Every one of the 48 levels is replayed from its stored solution in `src/solutions.json` on the real physics, and must finish with Mox fed, **all 3 sparks** collected, and the level's featured mechanic actually used (for example the gravity flip in 3-7).
   - No level can be won by doing nothing.
   - The physics is deterministic, ropes never stretch past their length, a swipe cuts a rope, and thorns pop the berry.
 - **Solver tools:** `scripts/solve.ts` (random rollouts plus hill-climbing), `scripts/grid.ts` (exhaustive timing search) `scripts/trace.ts` (prints the berry's path and draws SVG maps) and `scripts/sweep.ts` (lists the frames where one move still wins). They found the stored solutions on the real simulation, and the solver measures how forgiving each one is by shifting every action by ±2 and ±4 frames.

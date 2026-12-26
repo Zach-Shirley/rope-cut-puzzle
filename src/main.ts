@@ -186,31 +186,31 @@ requestAnimationFrame(frame);
 
 // ---------------- input ----------------
 const cv = rnd.cv;
-let down = false, lastP: { x: number; y: number } | null = null;
+// the one finger that is swiping; any other finger can only tap
+let swipe: { id: number; x: number; y: number } | null = null;
 cv.addEventListener('pointerdown', e => {
   audio.unlock();
   if (!world || !running) return;
   cv.setPointerCapture(e.pointerId);
   rnd.showKeys = false;
-  down = true;
   if (world.t > 30) hideHint();
   const p = rnd.toWorld(e.clientX, e.clientY);
-  lastP = p;
-  rnd.addTrail(p.x, p.y, true);
+  if (!swipe || e.isPrimary) { swipe = { id: e.pointerId, ...p }; rnd.addTrail(p.x, p.y, true); }
   world.tap(p.x, p.y);
 });
 cv.addEventListener('pointermove', e => {
-  if (!down || !world || !running || !lastP) return;
+  if (!swipe || swipe.id !== e.pointerId) return;
+  if (!world || !running) { swipe = null; return; } // moved while paused: don't cut across the jump
   const evs = (e as PointerEvent).getCoalescedEvents?.() ?? [e];
   for (const ev of evs.length ? evs : [e]) {
     const p = rnd.toWorld(ev.clientX, ev.clientY);
-    if (Math.hypot(p.x - lastP.x, p.y - lastP.y) < 2) continue;
-    world.swipe(lastP.x, lastP.y, p.x, p.y);
+    if (Math.hypot(p.x - swipe.x, p.y - swipe.y) < 2) continue;
+    world.swipe(swipe.x, swipe.y, p.x, p.y);
     rnd.addTrail(p.x, p.y);
-    lastP = p;
+    swipe.x = p.x; swipe.y = p.y;
   }
 });
-const up = () => { down = false; lastP = null; };
+const up = (e: PointerEvent) => { if (swipe?.id === e.pointerId) swipe = null; };
 cv.addEventListener('pointerup', up);
 cv.addEventListener('pointercancel', up);
 
